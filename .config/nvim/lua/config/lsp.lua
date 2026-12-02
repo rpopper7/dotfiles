@@ -1,34 +1,32 @@
--- Diagnostic configuration
+-- Language servers, set up without nvim-lspconfig (Mason installs them, see plugins/mason.lua)
+
 vim.diagnostic.config({
-    virtual_text = { current_line = true }, -- show inline messages
-    underline = true, -- underline problematic text
-    update_in_insert = false, -- don't update diagnostics while typing
-    severity_sort = true, -- sort diagnostics by severity
+    virtual_text = { current_line = true }, -- message on the cursor's line only
+    severity_sort = true, -- errors before warnings
     signs = {
-        -- custom gutter signs
-        text = {
-            [vim.diagnostic.severity.ERROR] = "",
-            [vim.diagnostic.severity.WARN] = "",
-            [vim.diagnostic.severity.INFO] = "",
-            [vim.diagnostic.severity.HINT] = "",
+        text = { -- Nerd font icons: circled x, triangle, circled i, lightbulb
+            [vim.diagnostic.severity.ERROR] = "\u{f057}",
+            [vim.diagnostic.severity.WARN] = "\u{f071}",
+            [vim.diagnostic.severity.INFO] = "\u{f05a}",
+            [vim.diagnostic.severity.HINT] = "\u{f0eb}",
         },
     },
 })
 
--- Lua LSP configuration
+-- Lua
 vim.lsp.config("lua_ls", {
     cmd = { "lua-language-server" },
     filetypes = { "lua" },
     root_markers = { ".luarc.json", ".luarc.jsonc", ".git" },
     settings = {
         Lua = {
-            runtime = { version = "LuaJIT" },
-            diagnostics = { globals = { "vim" } },
+            runtime = { version = "LuaJIT" }, -- the Lua that Neovim runs
+            diagnostics = { globals = { "vim" } }, -- completion and docs for vim.*
         },
     },
 })
 
--- TypeScript/JavaScript LSP configuration
+-- TypeScript/JavaScript
 vim.lsp.config("ts_ls", {
     cmd = { "typescript-language-server", "--stdio" },
     filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },

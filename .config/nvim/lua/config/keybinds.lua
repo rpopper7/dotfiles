@@ -1,9 +1,5 @@
-vim.g.mapleader = " " -- leader key is the spacebar
+vim.g.mapleader = " " -- leader key is Space
 
--- Navigate to file explorer with " cd"
-vim.keymap.set("n", "<leader>cd", vim.cmd.Ex)
-
--- Write to the file
-vim.keymap.set("n", "<leader>w", ":write<CR>")
--- Exit the file
-vim.keymap.set("n", "<leader>q", ":quit<CR>")
+vim.keymap.set("n", "<leader>cd", vim.cmd.Ex, { desc = "File explorer" })
+vim.keymap.set("n", "<leader>w", vim.cmd.write, { desc = "Save file" })
+vim.keymap.set("n", "<leader>q", vim.cmd.quit, { desc = "Quit" })
