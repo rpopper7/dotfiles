@@ -1,6 +1,6 @@
--- BASIC BEHAVIORS 
-vim.o.mouse = 'a' -- allows mouse to be used
-vim.o.clipboard = 'unnamedplus' -- allows nvim to access the system / OS clipboard
+-- BASIC BEHAVIORS
+vim.o.mouse = "a" -- allows mouse to be used
+vim.o.clipboard = "unnamedplus" -- allows nvim to access the system / OS clipboard
 vim.o.backup = false -- don't create backup files
 vim.o.swapfile = false -- don't create a swap file
 vim.o.undofile = true -- undo is not lost on exit
@@ -17,7 +17,7 @@ vim.o.cursorline = true -- highlight line cursor is on
 -- COLUMNS
 vim.o.number = true -- add numbers on left
 vim.o.numberwidth = 2 -- set num col width to 2 (default is 4)
-vim.o.signcolumn = 'yes' -- always show sign col, otherwise it will shift text
+vim.o.signcolumn = "yes" -- always show sign col, otherwise it will shift text
 
 -- TABS & INDENTATION
 vim.o.tabstop = 4 -- tab is N spaces long
@@ -34,5 +34,3 @@ vim.o.hlsearch = true -- set highlight on search
 
 -- GUI
 vim.o.termguicolors = true -- render the full range of theme colors instead of estimating
-
-
