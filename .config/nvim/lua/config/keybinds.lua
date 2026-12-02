@@ -18,3 +18,7 @@ vim.paste = function(lines, phase) -- Cmd-V: restore the clipboard after pasting
     return result
 end
 vim.cmd([[aunmenu PopUp.How-to\ disable\ mouse]]) -- remove from the right-click menu
+
+-- horizontal scroll goes the right way with macOS natural scrolling
+vim.keymap.set({ "n", "i", "v" }, "<ScrollWheelLeft>", "<ScrollWheelRight>")
+vim.keymap.set({ "n", "i", "v" }, "<ScrollWheelRight>", "<ScrollWheelLeft>")

@@ -14,12 +14,14 @@ return {
                 end
             end,
         })
-        -- remember the width after dragging the sidebar's edge, until nvim closes
+        -- remember the width after dragging the sidebar's edge, also after nvim restarts
         vim.api.nvim_create_autocmd("WinResized", {
             callback = function()
                 for _, win in ipairs(vim.v.event.windows) do
-                    if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "neo-tree" then
-                        vim.g.neotree_width = vim.api.nvim_win_get_width(win)
+                    local width = vim.api.nvim_win_get_width(win)
+                    -- skip full width: the sidebar fills the screen for a moment when the last file closes
+                    if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "neo-tree" and width < vim.o.columns then
+                        vim.g.NEOTREE_WIDTH = width -- all caps: nvim saves it on exit
                     end
                 end
             end,
@@ -41,7 +43,7 @@ return {
         },
         window = {
             width = function()
-                return vim.g.neotree_width or 40
+                return vim.g.NEOTREE_WIDTH or 40
             end,
         },
         source_selector = {
@@ -67,6 +69,21 @@ return {
                     unstaged = "",
                     staged = "",
                 },
+            },
+        },
+        git_status = {
+            commands = {
+                -- opening a file from the Git tab also shows its changes inline (minidiff.lua)
+                open = function(state)
+                    require("neo-tree.sources.common.commands").open(state)
+                    vim.schedule(function() -- after mini.diff starts tracking the file
+                        local diff = require("mini.diff")
+                        local data = diff.get_buf_data(0) -- nil if a folder was opened
+                        if data and not data.overlay then
+                            diff.toggle_overlay(0)
+                        end
+                    end)
+                end,
             },
         },
         filesystem = {

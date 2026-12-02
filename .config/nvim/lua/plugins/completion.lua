@@ -5,7 +5,8 @@ return {
     opts = {
         keymap = { preset = "default" },
         completion = {
-            documentation = { auto_show = true, auto_show_delay_ms = 200 }, -- show docs beside menu
+            menu = { min_width = 40 }, -- wide enough to not resize as you type
+            documentation = { auto_show = true, auto_show_delay_ms = 500 }, -- show docs beside menu once you pause
         },
     },
 }
