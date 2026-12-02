@@ -75,21 +75,10 @@ adds an entry to the end of its section and `brew uninstall` removes it (the `br
 - `brew bundle cleanup`: lists anything installed that the Brewfile doesn't (`--force` uninstalls it)
 
 ### Neovim (`.config/nvim/`)
-Plugins via [lazy.nvim](https://github.com/folke/lazy.nvim), one file each in `lua/plugins/`:
-- **Catppuccin**: color scheme
-- **Lualine**: status bar
-- **Telescope**: search popup (`Space ff` files, `Space fg` text, `Space fb` open files)
-- **Treesitter**: syntax highlighting and indentation
-- **blink.cmp**: autocompletion
-- **conform.nvim**: right-click → Format File / Format Selection, using stylua (`stylua.toml`)
-- **Mason**: installs, updates and removes the tools listed in `plugins/mason.lua`
-- **nvim-autopairs** / **nvim-ts-autotag**: auto-close brackets and quotes / HTML and JSX tags
-- **todo-comments**: highlights `TODO:`, `FIX:` and similar (`Space ft` lists them)
-
-Language servers for Lua (`lua_ls`) and TypeScript/JavaScript (`ts_ls`) are set up in
-`lua/config/lsp.lua` with Neovim's built-in `vim.lsp.config`/`vim.lsp.enable` (no nvim-lspconfig).
-`lua/config/keybinds.lua` adds VS Code-style editing: Backspace deletes a selection, and Cmd-Z undoes
-(with the iTerm setting above).
+Plugins via [lazy.nvim](https://github.com/folke/lazy.nvim), one file each in `lua/plugins/`, each
+starting with a comment saying what it does. `lua/config/` holds options, keybinds and the language
+servers (Neovim's built-in `vim.lsp.config`, no nvim-lspconfig). Press Space to see the shortcuts
+(which-key).
 
 ### Git (`.gitconfig`)
 - Name and GitHub no-reply email.
