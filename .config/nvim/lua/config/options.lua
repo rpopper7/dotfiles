@@ -12,15 +12,13 @@ vim.o.pumborder = "rounded" -- and on menus, like the right-click menu
 vim.o.scrolloff = 15 -- keep # lines visible above and below the cursor
 vim.o.sidescrolloff = 15 -- keep # cols visible left and right of cursor
 vim.o.cursorline = true -- highlight the cursor's line
--- no ~ past the end of a file; VS Code fold arrows, no other fold marks
-vim.o.fillchars = "eob: ,foldopen:,foldclose:,foldsep: ,foldinner: ,fold: "
+vim.o.fillchars = "eob: ,fold: " -- no ~ past the end of a file, no dots after a closed fold
 vim.o.wrap = false -- long lines run off screen and scroll sideways
 
 -- COLUMNS
 vim.o.number = true -- line numbers
 vim.o.numberwidth = 2 -- min width of number col (default 4)
-vim.o.signcolumn = "yes:2" -- always room for 2 icons (errors and Git bars), so text doesn't shift
-vim.o.foldcolumn = "1" -- clickable fold arrows
+vim.o.signcolumn = "no" -- statuscolumn.lua draws the Git bar itself, thinner
 
 -- FOLDING (za toggles a block, zM/zR close/open all; treesitter.lua folds by code structure)
 vim.o.foldmethod = "indent" -- fold by indentation where Treesitter can't

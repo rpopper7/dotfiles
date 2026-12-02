@@ -6,10 +6,18 @@ return {
     keys = {
         { "<S-h>", "<Cmd>BufferLineCyclePrev<CR>", desc = "Previous tab" },
         { "<S-l>", "<Cmd>BufferLineCycleNext<CR>", desc = "Next tab" },
-        { "<leader>x", function() require("mini.bufremove").delete() end, desc = "Close tab" },
+        {
+            "<leader>x",
+            function()
+                require("mini.bufremove").delete()
+            end,
+            desc = "Close tab",
+        },
     },
     opts = function() -- a function so catppuccin is loaded before it's required
-        local close = function(buf) require("mini.bufremove").delete(buf) end -- asks first if unsaved
+        local close = function(buf) -- asks first if unsaved
+            require("mini.bufremove").delete(buf)
+        end
         return {
             highlights = require("catppuccin.special.bufferline").get_theme(), -- catppuccin colors
             options = {

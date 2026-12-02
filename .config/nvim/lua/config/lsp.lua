@@ -3,13 +3,9 @@
 vim.diagnostic.config({
     virtual_text = { current_line = true }, -- message on the cursor's line only
     severity_sort = true, -- errors before warnings
-    signs = {
-        text = { -- Nerd font icons: circled x, triangle, circled i, lightbulb
-            [vim.diagnostic.severity.ERROR] = "\u{f057}",
-            [vim.diagnostic.severity.WARN] = "\u{f071}",
-            [vim.diagnostic.severity.INFO] = "\u{f05a}",
-            [vim.diagnostic.severity.HINT] = "\u{f0eb}",
-        },
+    signs = { -- no icons; the line number turns red for errors, yellow for warnings
+        text = { "", "", "", "" }, -- one per severity: error, warning, info, hint
+        numhl = { "DiagnosticError", "DiagnosticWarn" },
     },
 })
 
