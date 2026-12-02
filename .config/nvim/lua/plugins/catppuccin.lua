@@ -11,8 +11,17 @@ return {
         transparent_background = true, -- show iTerm's background
         auto_integrations = true, -- theme installed plugins to match
         custom_highlights = function(colors)
-            -- brighter line numbers, easier to read on transparent background
-            return { LineNr = { fg = colors.overlay1 } }
+            local darken = require("catppuccin.utils.colors").darken
+            return {
+                -- brighter line numbers, easier to read on transparent background
+                LineNr = { fg = colors.overlay1 },
+                -- Git changes (minidiff.lua) in VS Code's colors: blue changed, red old, green new
+                MiniDiffSignChange = { fg = colors.blue },
+                MiniDiffOverContext = { link = "DiffDelete" }, -- old line
+                MiniDiffOverChange = { bg = darken(colors.red, 0.4, colors.base) }, -- changed words in old line
+                MiniDiffOverContextBuf = { link = "DiffAdd" }, -- new line
+                MiniDiffOverChangeBuf = { bg = darken(colors.green, 0.4, colors.base) }, -- changed words in new line
+            }
         end,
     },
     config = function(_, opts)

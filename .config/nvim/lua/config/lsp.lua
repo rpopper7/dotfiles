@@ -13,6 +13,9 @@ vim.diagnostic.config({
     },
 })
 
+-- color codes like "#ff9e65" get a colored square before them, not a colored background
+vim.lsp.document_color.enable(true, nil, { style = "virtual" })
+
 -- Lua
 vim.lsp.config("lua_ls", {
     cmd = { "lua-language-server" },
@@ -21,7 +24,7 @@ vim.lsp.config("lua_ls", {
     settings = {
         Lua = {
             runtime = { version = "LuaJIT" }, -- the Lua that Neovim runs
-            diagnostics = { globals = { "vim" } }, -- completion and docs for vim.*
+            workspace = { library = { vim.env.VIMRUNTIME } }, -- completion and docs for vim.*
         },
     },
 })

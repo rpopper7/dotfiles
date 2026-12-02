@@ -1,115 +1,108 @@
 # dotfiles
 
-Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/).
+My macOS dotfiles, linked into `~` with [GNU Stow](https://www.gnu.org/software/stow/).
 
 ## Setup (new Mac)
 
-1. **Install [Homebrew](https://brew.sh/)** (this also installs Apple's Command Line Tools, including git).
-   Run only the `eval "$(/opt/homebrew/bin/brew shellenv)"` line it suggests; `.zprofile` here handles it
-   from then on.
-2. **Install [1Password](https://1password.com/downloads/mac/)**, sign in, and turn on
-   Settings → Developer → **Use the SSH agent**. Git signing and SSH both depend on it.
-3. **Clone over HTTPS** (SSH isn't set up until step 5):
+1. **[Homebrew](https://brew.sh/)** (also installs Apple's Command Line Tools, including git).
+   Of the commands it suggests afterwards, run only `eval "$(/opt/homebrew/bin/brew shellenv)"`;
+   `.zprofile` here takes over from then on.
+2. **[1Password](https://1password.com/downloads/mac/):** sign in and turn on Settings → Developer →
+   **Use the SSH agent**. Git signing and SSH both depend on it.
+3. **Clone over HTTPS** (SSH isn't set up until step 6):
    ```sh
    git clone https://github.com/rpopper7/dotfiles.git ~/dotfiles
    cd ~/dotfiles
    ```
-4. **Install the tools:** `brew bundle` (reads `Brewfile`).
+4. **Install everything in the Brewfile:** `brew bundle`
 5. **Link the dotfiles:**
    ```sh
-   stow -n -v .   # dry run: lists conflicts with files that already exist in ~
+   stow -n -v .   # dry run: lists files in ~ that would conflict
    ```
-   Move any conflicting files aside (e.g. `mv ~/.zprofile ~/.zprofile.bak`; Homebrew's installer
-   creates one), then run `stow .` and **open a new terminal**.
+   Move any conflicting files aside (e.g. `mv ~/.zprofile ~/.zprofile.bak`), then run `stow .` and
+   **open a new terminal**.
 6. **Switch the repo to SSH** and sign in to GitHub:
    ```sh
    git remote set-url origin git@github.com:rpopper7/dotfiles.git
    gh auth login
    ```
-7. **Node** with nvm (not in Homebrew). `PROFILE=/dev/null` stops the installer from editing `.zshrc`,
-   which already loads nvm:
+7. **Node** with nvm (not in Homebrew). `PROFILE=/dev/null` stops the installer editing `.zshrc`, which
+   already loads nvm:
    ```sh
    PROFILE=/dev/null bash -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash'
    nvm install 24
    ```
-8. **Claude Code** with the native installer (not Homebrew; it updates itself). It installs to
-   `~/.local/bin`, which `.zprofile` already puts on `PATH`:
+8. **Claude Code** with the native installer (it updates itself), into `~/.local/bin`:
    ```sh
    curl -fsSL https://claude.ai/install.sh | bash
    ```
 9. **beets:** install with uv using the command in the iCloud `All Devices Sync/Music/README.md`.
 10. **Other apps:** anything not in the Brewfile, from its website or the App Store.
+11. **iTerm2 settings** (stored outside this repo, so set them by hand):
+    - Settings → Pointer → Bindings: remove **Right button single click → Open Context Menu**, so
+      right-click reaches Neovim's menu.
+    - Settings → Profiles → Keys → Key Mappings: add **Cmd-Z → Send Hex Code `0x1f`**, which Neovim
+      and zsh treat as undo.
+12. **Open `nvim` once.** Plugins, language servers and Treesitter parsers install themselves; give it
+    a minute.
 
-`stow .` creates symlinks from `~` into this repo, so changes are tracked automatically.
-
-### How tracking works
-- A dotfile is only tracked if the **real file lives in `~/dotfiles`**. The copy in `~` is a symlink
-  pointing here (e.g. `~/.zshrc → dotfiles/.zshrc`).
-- Dotfiles that tools create directly in `~` are **not** tracked until you move them in.
-- **To add a new dotfile:** move it into `~/dotfiles`, then run `stow .` from here to put a symlink
-  back in its place. Check with `ls -la ~/<file>`; it should show `->`.
-- `.stow-local-ignore` lists what stow should **not** link into `~`: git files, this README, and
-  `.claude/` (Claude Code settings for working in this repo, not for all of `~`).
-- `.gitignore` keeps app-generated files and secrets out of git (see beets below).
+## How tracking works
+- Each file in `~` is a **symlink** to the real file here (e.g. `~/.zshrc → dotfiles/.zshrc`), so
+  editing either one changes the tracked file.
+- Files that tools create in `~` aren't tracked until you move them in. **To add one:** move it into
+  `~/dotfiles`, run `stow .`, and check with `ls -la ~/<file>` (it should show `->`).
+- `.stow-local-ignore`: what stow doesn't link into `~` (git files, this README, `.claude/`, which is
+  Claude Code settings for this repo only).
+- `.gitignore`: app-generated files and secrets that stay out of git.
 
 ## Contents
 
-### Neovim (`.config/nvim/`)
-Config built on [lazy.nvim](https://github.com/folke/lazy.nvim) with the following plugins:
-
-- **Catppuccin** — colorscheme
-- **Lualine** — statusline
-- **Telescope** — fuzzy finder
-- **Treesitter** — syntax highlighting and indentation
-- **Mason** (+ mason-lspconfig, mason-tool-installer) — installs, updates and removes tools to match the
-  list in `plugins/mason.lua` (`lua_ls`, `ts_ls`, `stylua`)
-- **blink.cmp** — autocompletion
-- **conform.nvim** — formatting from the right-click menu (Format File / Format Selection), using `stylua`
-- **nvim-autopairs** — auto-close brackets
-- **nvim-ts-autotag** — auto-close HTML/JSX tags
-- **todo-comments** — highlight TODO/FIXME comments
-
-Language servers (LSP) for **Lua** (`lua_ls`) and **TypeScript/JavaScript** (`ts_ls`) are configured in
-`lua/config/lsp.lua`, using Neovim's built-in `vim.lsp.config`/`vim.lsp.enable` (Neovim 0.11+).
-
 ### Zsh
-Zsh loads these in order: `.zshenv` → `.zprofile` → `.zshrc`.
+Loaded in this order:
+- **`.zshenv`**: `EDITOR`/`VISUAL` set to nvim (used by git, `beet edit`, etc.)
+- **`.zprofile`**: Homebrew (`brew shellenv`), `HOMEBREW_BUNDLE_FILE`, 1Password SSH agent
+  (`SSH_AUTH_SOCK`), and `~/.local/bin` on `PATH` (Claude Code, uv tools)
+- **`.zshrc`**: Powerlevel10k prompt, zsh-autosuggestions, nvm, the `brew()` Brewfile sync (below),
+  Cmd-Z undo, git aliases (`gs`, `gb`, `gc`, `gd`, `gl`, `push`, `pull`), and zsh-syntax-highlighting
+  (loaded last, as it requires)
+- **`.p10k.zsh`**: prompt settings, generated by `p10k configure` (don't edit by hand)
 
-- **`.zshenv`** — `EDITOR`/`VISUAL` set to nvim (used by git, `beet edit`, etc.)
-- **`.zprofile`** — Homebrew setup (`brew shellenv`), `HOMEBREW_BUNDLE_FILE`, 1Password SSH agent
-  (`SSH_AUTH_SOCK`), and Claude Code and uv tools on `PATH` (`~/.local/bin`)
-- **`.zshrc`**:
-  - **Powerlevel10k** — prompt theme
-  - **zsh-autosuggestions** — inline suggestions
-  - **NVM** — Node version manager
-  - **`brew()`** — keeps the Brewfile in sync (see Homebrew below)
-  - Git aliases (`gs`, `gb`, `gc`, `gd`, `gl`, `push`, `pull`)
-  - **zsh-syntax-highlighting** — command highlighting (loaded last, as it requires)
-- **`.p10k.zsh`** — Powerlevel10k prompt settings (generated by `p10k configure`)
+### Homebrew (`Brewfile`)
+Everything installed with Homebrew: tools, fonts and apps. It stays in sync by itself: `brew install`
+adds an entry to the end of its section and `brew uninstall` removes it (the `brew()` function in
+`.zshrc`). Add a comment to any entry whose purpose isn't obvious.
+- `brew bundle check`: is everything in the Brewfile installed?
+- `brew bundle cleanup`: lists anything installed that the Brewfile doesn't (`--force` uninstalls it)
+
+### Neovim (`.config/nvim/`)
+Plugins via [lazy.nvim](https://github.com/folke/lazy.nvim), one file each in `lua/plugins/`:
+- **Catppuccin**: color scheme
+- **Lualine**: status bar
+- **Telescope**: search popup (`Space ff` files, `Space fg` text, `Space fb` open files)
+- **Treesitter**: syntax highlighting and indentation
+- **blink.cmp**: autocompletion
+- **conform.nvim**: right-click → Format File / Format Selection, using stylua (`stylua.toml`)
+- **Mason**: installs, updates and removes the tools listed in `plugins/mason.lua`
+- **nvim-autopairs** / **nvim-ts-autotag**: auto-close brackets and quotes / HTML and JSX tags
+- **todo-comments**: highlights `TODO:`, `FIX:` and similar (`Space ft` lists them)
+
+Language servers for Lua (`lua_ls`) and TypeScript/JavaScript (`ts_ls`) are set up in
+`lua/config/lsp.lua` with Neovim's built-in `vim.lsp.config`/`vim.lsp.enable` (no nvim-lspconfig).
+`lua/config/keybinds.lua` adds VS Code-style editing: Backspace deletes a selection, and Cmd-Z undoes
+(with the iTerm setting above).
 
 ### Git (`.gitconfig`)
-- Name and GitHub no-reply email
-- Commits are **signed with an SSH key through 1Password** (`op-ssh-sign`). 1Password must be installed
-  and unlocked to commit. The `signingkey` is the *public* key, so it's safe to have in a public repo.
+- Name and GitHub no-reply email.
+- Commits are **signed with an SSH key through 1Password** (`op-ssh-sign`), so 1Password must be
+  unlocked to commit. `signingkey` is the *public* key, safe in a public repo.
 - No credential helper: git uses SSH (1Password agent), not HTTPS passwords.
 
 ### Other
-- **1Password** (`.config/1Password/`) — SSH agent config
-- **gh** (`.config/gh/`) — GitHub CLI preferences and aliases
-- **git** (`.config/git/`) — global gitignore
-- **beets** (`.config/beets/config.yaml`) — music library manager config. Only `config.yaml` is
-  tracked; the library database, backups, and Spotify token are gitignored. The music project itself
-  is documented in `README.md` inside the iCloud `All Devices Sync/Music/` folder.
-
-### Homebrew (`Brewfile`)
-Everything installed with Homebrew: tools, fonts and apps. It updates itself: `brew install` adds
-an entry to the end of its section and `brew uninstall` removes it (the `brew()` function in
-`.zshrc`). Add a comment to any entry whose purpose isn't obvious. `HOMEBREW_BUNDLE_FILE` (in
-`.zprofile`) lets these work from any folder:
-
-- `brew bundle check` — is everything in the Brewfile installed?
-- `brew bundle cleanup` — lists anything installed that the Brewfile doesn't mention (add `--force`
-  to uninstall it)
-
-`python3` is Apple's built-in Python on purpose; use uv (`uv run`, `uvx`, `uv venv --python 3.13`) for
-anything newer.
+- **1Password** (`.config/1Password/`): SSH agent config
+- **gh** (`.config/gh/`): GitHub CLI preferences and aliases
+- **git** (`.config/git/ignore`): global gitignore
+- **beets** (`.config/beets/config.yaml`): music library config. Only this file is tracked; the
+  database, backups and Spotify token are gitignored. The music project is documented in `README.md`
+  in the iCloud `All Devices Sync/Music/` folder.
+- **Python:** `python3` is Apple's built-in one on purpose; use uv (`uv run`, `uvx`,
+  `uv venv --python 3.13`) for anything newer.

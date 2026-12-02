@@ -46,6 +46,9 @@ brew() {
   done
 }
 
+# Cmd-Z (iTerm sends Ctrl-_) undoes edits on the command line
+bindkey "^_" undo
+
 # Aliases
 alias ls='ls -a --color'
 alias la='ls -ls'

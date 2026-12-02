@@ -4,7 +4,7 @@ vim.o.clipboard = "unnamedplus" -- yank and paste use the system clipboard
 vim.o.swapfile = false
 vim.o.undofile = true -- keep undo history after closing a file
 vim.o.updatetime = 250 -- faster hover and diagnostics (default 4000ms)
-vim.o.timeoutlen = 400 -- ms to wait for the next key of a shortcut
+vim.o.timeoutlen = 1000 -- ms to wait for the next key of a shortcut
 vim.o.winborder = "rounded" -- borders on floating windows and popups
 
 -- CURSOR
