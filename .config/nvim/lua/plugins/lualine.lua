@@ -3,7 +3,10 @@ return {
     "nvim-lualine/lualine.nvim",
     dependencies = { "nvim-tree/nvim-web-devicons" }, -- file type icons
     opts = {
-        options = { theme = "catppuccin-nvim" }, -- follows the catppuccin flavor
+        options = {
+            theme = "catppuccin-nvim", -- follows the catppuccin flavor
+            globalstatus = true, -- one status bar across the bottom, like VS Code's
+        },
         sections = {
             -- lualine's default right side, plus a count of plugin updates
             lualine_x = {
@@ -17,5 +20,6 @@ return {
                 "filetype",
             },
         },
+        extensions = { "neo-tree" }, -- just the folder name under the sidebar
     },
 }

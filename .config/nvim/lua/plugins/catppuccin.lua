@@ -15,6 +15,7 @@ return {
             return {
                 -- brighter line numbers, easier to read on transparent background
                 LineNr = { fg = colors.overlay1 },
+                NeoTreeGitUntracked = { fg = colors.green }, -- new files green in the sidebar, like VS Code
                 -- Git changes (minidiff.lua) in VS Code's colors: blue changed, red old, green new
                 MiniDiffSignChange = { fg = colors.blue },
                 MiniDiffOverContext = { link = "DiffDelete" }, -- old line

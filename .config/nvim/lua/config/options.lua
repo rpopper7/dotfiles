@@ -12,6 +12,7 @@ vim.o.pumborder = "rounded" -- and on menus, like the right-click menu
 vim.o.scrolloff = 15 -- keep # lines visible above and below the cursor
 vim.o.sidescrolloff = 15 -- keep # cols visible left and right of cursor
 vim.o.cursorline = true -- highlight the cursor's line
+vim.o.fillchars = "eob: " -- no ~ on the empty lines past the end of a file or the sidebar
 
 -- COLUMNS
 vim.o.number = true -- line numbers

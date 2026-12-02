@@ -1,8 +1,6 @@
 # .zshrc: runs for every interactive shell; prompt, plugins, aliases, functions
 
-# Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
-# Initialization code that may require console input (password prompts, [y/n]
-# confirmations, etc.) must go above this block; everything else may go below.
+# Powerlevel10k instant prompt; keep near the top (anything that asks for input goes above it)
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
@@ -14,13 +12,15 @@ source $HOMEBREW_PREFIX/share/powerlevel10k/powerlevel10k.zsh-theme
 # Inline suggestions from history while typing
 source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
+# Tab completion (also for brew-installed tools)
+autoload -Uz compinit && compinit
+
 # Node version manager
 export NVM_DIR="$HOME/.nvm"
 [[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh"
 [[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
 
 # brew install/uninstall also add/remove the package in the Brewfile
-# (new entries go at the end of their brew or cask section)
 brew() {
   command brew "$@" || return
   local cmd=$1 name kind file=$HOMEBREW_BUNDLE_FILE
@@ -45,6 +45,9 @@ brew() {
     esac
   done
 }
+
+# Normal typing keys (zsh picks Vim keys because EDITOR is nvim)
+bindkey -e
 
 # Cmd-Z (iTerm sends Ctrl-_) undoes edits on the command line
 bindkey "^_" undo
