@@ -6,6 +6,7 @@ vim.o.undofile = true -- keep undo history after closing a file
 vim.o.updatetime = 250 -- faster hover and diagnostics (default 4000ms)
 vim.o.timeoutlen = 1000 -- ms to wait for the next key of a shortcut
 vim.o.winborder = "rounded" -- borders on floating windows and popups
+vim.o.pumborder = "rounded" -- and on menus, like the right-click menu
 
 -- CURSOR
 vim.o.scrolloff = 15 -- keep # lines visible above and below the cursor
@@ -15,7 +16,7 @@ vim.o.cursorline = true -- highlight the cursor's line
 -- COLUMNS
 vim.o.number = true -- line numbers
 vim.o.numberwidth = 2 -- min width of number col (default 4)
-vim.o.signcolumn = "yes" -- always show, so text doesn't shift when signs appear
+vim.o.signcolumn = "yes:2" -- always room for 2 icons (errors and Git bars), so text doesn't shift
 
 -- INDENTATION
 vim.o.tabstop = 4 -- a tab is 4 spaces
