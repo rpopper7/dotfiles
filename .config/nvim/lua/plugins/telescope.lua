@@ -1,12 +1,12 @@
 return {
-    -- highly extendable fuzzy finder over list
+    -- search popup: files, text in files, open files, help
     "nvim-telescope/telescope.nvim",
     dependencies = { "nvim-lua/plenary.nvim" },
-    config = function()
-        local builtin = require("telescope.builtin")
-        vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Telescope find files" })
-        vim.keymap.set("n", "<leader>fg", builtin.live_grep, { desc = "Telescope live grep" })
-        vim.keymap.set("n", "<leader>fb", builtin.buffers, { desc = "Telescope buffers" })
-        vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Telescope help tags" })
-    end,
+    cmd = "Telescope", -- also load when :Telescope is typed
+    keys = {
+        { "<leader>ff", "<Cmd>Telescope find_files<CR>", desc = "Find files" },
+        { "<leader>fg", "<Cmd>Telescope live_grep<CR>", desc = "Search text in files" },
+        { "<leader>fb", "<Cmd>Telescope buffers<CR>", desc = "Switch between open files" },
+        { "<leader>fh", "<Cmd>Telescope help_tags<CR>", desc = "Search Neovim help" },
+    },
 }

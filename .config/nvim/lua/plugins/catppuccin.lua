@@ -1,25 +1,22 @@
 return {
-    -- a soft, pastel-themed neovim color scheme
+    -- soft pastel color scheme
     "catppuccin/nvim",
-    name = "catppuccin",
-    lazy = false,
-    priority = 1000,
+    name = "catppuccin", -- the repo is just called "nvim"
+    lazy = false, -- load at startup
+    priority = 1000, -- before other plugins, so they all get its colors
     opts = {
-        flavour = "auto", -- auto switch flavor based on bg
-        background = { -- flavors include latte, frappe, macchiato, mocha
-            light = "macchiato",
-            dark = "mocha",
-        },
-        term_colors = true, -- override terminal colors
-        transparent_background = true,
-        auto_integrations = true,
+        flavour = "auto", -- light or dark, following Neovim's background settings
+        background = { light = "latte", dark = "mocha" }, -- latte is the only light flavor
+        term_colors = true, -- also color Neovim's :terminal
+        transparent_background = true, -- show iTerm's background
+        auto_integrations = true, -- theme installed plugins to match
+        custom_highlights = function(colors)
+            -- brighter line numbers, easier to read on transparent background
+            return { LineNr = { fg = colors.overlay1 } }
+        end,
     },
     config = function(_, opts)
         require("catppuccin").setup(opts)
         vim.cmd.colorscheme("catppuccin")
-
-        -- brighten numbers on side of vim that get blurry in transparent bg view
-        local colors = require("catppuccin.palettes").get_palette()
-        vim.api.nvim_set_hl(0, "LineNr", { fg = colors.overlay1, bg = "none" })
     end,
 }

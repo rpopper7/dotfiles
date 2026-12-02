@@ -1,6 +1,6 @@
 return {
-    -- Powerful auto-pair with multiple character support () [] {} ""
+    -- auto-close brackets and quotes as you type: ( [ { " '
     "windwp/nvim-autopairs",
     event = "InsertEnter",
-    config = true,
+    opts = {},
 }

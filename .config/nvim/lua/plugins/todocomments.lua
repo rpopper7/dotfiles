@@ -1,5 +1,5 @@
 return {
-    -- Highlighting for key words that are followed by a colon
+    -- highlights keywords in comments; these show each style:
     -- FIX:
     -- TODO:
     -- HACK:
@@ -9,5 +9,9 @@ return {
     -- TEST:
     "folke/todo-comments.nvim",
     dependencies = { "nvim-lua/plenary.nvim" },
+    event = { "BufReadPost", "BufNewFile" }, -- load when a file opens
+    keys = {
+        { "<leader>ft", "<Cmd>TodoTelescope<CR>", desc = "Find TODOs" },
+    },
     opts = {},
 }

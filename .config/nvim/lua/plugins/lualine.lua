@@ -1,26 +1,21 @@
 return {
-    -- fast & easy to configure statusline (at bottom of screen)
+    -- status bar at the bottom of the screen
     "nvim-lualine/lualine.nvim",
-    dependencies = { "nvim-tree/nvim-web-devicons", "catppuccin/nvim" },
+    dependencies = { "nvim-tree/nvim-web-devicons" }, -- file type icons
     opts = {
-        theme = "catppuccin-nvim",
-    },
-    config = function(_, opts)
-        require("lualine").setup({
-            options = opts,
-            sections = {
-                -- custom x section with lazy update reminder
-                lualine_x = {
-                    {
-                        require("lazy.status").updates,
-                        cond = require("lazy.status").has_updates,
-                        color = { fg = "#ff9e65" },
-                    },
-                    { "encoding" },
-                    { "fileformat" },
-                    { "filetype" },
+        options = { theme = "catppuccin-nvim" }, -- follows the catppuccin flavor
+        sections = {
+            -- lualine's default right side, plus a count of plugin updates
+            lualine_x = {
+                {
+                    require("lazy.status").updates,
+                    cond = require("lazy.status").has_updates,
+                    color = { fg = "#ff9e65" }, -- orange
                 },
+                "encoding",
+                "fileformat",
+                "filetype",
             },
-        })
-    end,
+        },
+    },
 }

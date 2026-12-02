@@ -1,9 +1,8 @@
--- Bootstrap lazy.nvim
+-- Install lazy.nvim on first run (lazy.nvim's official snippet)
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.uv.fs_stat(lazypath) then
     local lazyrepo = "https://github.com/folke/lazy.nvim.git"
     local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
-
     if vim.v.shell_error ~= 0 then
         vim.api.nvim_echo({
             { "Failed to clone lazy.nvim:\n", "ErrorMsg" },
@@ -17,11 +16,8 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
-    spec = {
-        -- import your plugins
-        { import = "plugins" },
-    },
-    checker = { enabled = true }, -- automatically check for plugin updates
+    spec = { { import = "plugins" } }, -- load every file in lua/plugins
+    checker = { enabled = true }, -- check for plugin updates in background
     rocks = { enabled = false }, -- no plugins need luarocks
-    change_detection = { notify = false },
+    change_detection = { notify = false }, -- reload plugin files on save without a popup
 })

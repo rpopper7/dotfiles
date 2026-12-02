@@ -61,8 +61,10 @@ Config built on [lazy.nvim](https://github.com/folke/lazy.nvim) with the followi
 - **Lualine** — statusline
 - **Telescope** — fuzzy finder
 - **Treesitter** — syntax highlighting and indentation
-- **Mason** (+ mason-lspconfig, mason-tool-installer) — installs `lua_ls`, `ts_ls`, `selene`, `stylua`
+- **Mason** (+ mason-lspconfig, mason-tool-installer) — installs, updates and removes tools to match the
+  list in `plugins/mason.lua` (`lua_ls`, `ts_ls`, `stylua`)
 - **blink.cmp** — autocompletion
+- **conform.nvim** — formatting from the right-click menu (Format File / Format Selection), using `stylua`
 - **nvim-autopairs** — auto-close brackets
 - **nvim-ts-autotag** — auto-close HTML/JSX tags
 - **todo-comments** — highlight TODO/FIXME comments

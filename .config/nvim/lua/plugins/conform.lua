@@ -9,8 +9,8 @@ return {
             require("conform").format()
         end, {})
         vim.api.nvim_create_user_command("FormatSelection", function(args)
-            local last = vim.fn.getline(args.line2)
-            require("conform").format({ range = { start = { args.line1, 0 }, ["end"] = { args.line2, #last } } })
+            local last_col = #vim.fn.getline(args.line2)
+            require("conform").format({ range = { start = { args.line1, 0 }, ["end"] = { args.line2, last_col } } })
         end, { range = true })
 
         -- right-click menu, like VS Code
