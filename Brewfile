@@ -11,8 +11,5 @@ brew "uv" # Python tools: installs beets (see Music/README.md), runs the Blender
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 
-# APPS
-cask "claude-code"
-
 # FONTS
 cask "font-jetbrains-mono-nerd-font" # iTerm2's font; Powerlevel10k needs a Nerd Font for its icons

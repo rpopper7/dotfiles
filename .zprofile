@@ -1,5 +1,5 @@
 
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
-# uv tools (e.g. beet)
+# ~/.local/bin: uv tools (e.g. beet) and Claude Code's native installer
 export PATH="$PATH:$HOME/.local/bin"

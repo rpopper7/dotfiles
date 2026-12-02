@@ -32,8 +32,13 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/).
    PROFILE=/dev/null bash -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash'
    nvm install 24
    ```
-8. **beets:** install with uv using the command in the iCloud `All Devices Sync/Music/README.md`.
-9. **Apps:** reinstall from their websites or the App Store (they're not in the Brewfile on purpose).
+8. **Claude Code** with the native installer (not Homebrew; it updates itself). It installs to
+   `~/.local/bin`, which `.zprofile` already puts on `PATH`:
+   ```sh
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+9. **beets:** install with uv using the command in the iCloud `All Devices Sync/Music/README.md`.
+10. **Apps:** reinstall from their websites or the App Store (they're not in the Brewfile on purpose).
 
 `stow .` creates symlinks from `~` into this repo, so changes are tracked automatically.
 
@@ -69,7 +74,7 @@ Language servers (LSP) for **Lua** (`lua_ls`) and **TypeScript/JavaScript** (`ts
 Zsh loads these in order: `.zshenv` → `.zprofile` → `.zshrc`.
 
 - **`.zshenv`** — `EDITOR`/`VISUAL` set to nvim (used by git, `beet edit`, etc.)
-- **`.zprofile`** — Homebrew setup (`brew shellenv`) and uv tools on `PATH` (`~/.local/bin`)
+- **`.zprofile`** — Homebrew setup (`brew shellenv`) and uv tools and Claude Code on `PATH` (`~/.local/bin`)
 - **`.zshrc`**:
   - **Powerlevel10k** — prompt theme
   - **zsh-syntax-highlighting** — command highlighting
