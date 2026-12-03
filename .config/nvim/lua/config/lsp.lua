@@ -14,8 +14,4 @@ vim.diagnostic.config({
 -- color codes like "#ff9e65" get a colored square before them, not a colored background
 vim.lsp.document_color.enable(true, nil, { style = "virtual" })
 
-vim.lsp.enable({
-    "lua_ls", -- Lua
-    "ts_ls", -- TypeScript/Javascript
-    "tailwindcss", -- Tailwind classes
-})
+vim.lsp.enable(require("config.servers")) -- every server in lsp/

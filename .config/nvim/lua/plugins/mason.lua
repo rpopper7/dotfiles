@@ -2,7 +2,7 @@ return {
     -- installs, updates and removes language servers and tools to match the list below
     "mason-org/mason.nvim",
     dependencies = {
-        "mason-org/mason-lspconfig.nvim", -- lets the list use lsp.lua's server names
+        "mason-org/mason-lspconfig.nvim", -- lets the list use lsp/ file names
         "WhoIsSethDaniel/mason-tool-installer.nvim", -- installs from the list
     },
     build = ":MasonUpdate", -- refresh Mason's package list when it updates
@@ -14,10 +14,8 @@ return {
         local installer = require("mason-tool-installer")
         installer.setup({
             ensure_installed = {
-                "lua_ls", -- Lua language server
-                "ts_ls", -- TypeScript/JavaScript language server
-                "tailwindcss", -- Tailwind language server
-                "stylua", -- Lua formatter, used by conform.lua
+                "stylua",
+                unpack(require("config.servers")), -- must stay last to include every server
             },
             auto_update = true,
             debounce_hours = 24, -- check for updates at most once a day
