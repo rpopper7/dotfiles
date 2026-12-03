@@ -17,12 +17,10 @@ return {
                 LineNr = { fg = colors.overlay1 },
                 NeoTreeGitUntracked = { fg = colors.green }, -- new files green in the sidebar, like VS Code
                 NeoTreeCurrentFile = { bg = colors.surface1, style = { "bold" } }, -- the open file's row (neotree.lua)
-                -- Git changes (minidiff.lua) in VS Code's colors: blue changed, red old, green new
-                MiniDiffSignChange = { fg = colors.blue },
-                MiniDiffOverContext = { link = "DiffDelete" }, -- old line
-                MiniDiffOverChange = { bg = darken(colors.red, 0.4, colors.base) }, -- changed words in old line
-                MiniDiffOverContextBuf = { link = "DiffAdd" }, -- new line
-                MiniDiffOverChangeBuf = { bg = darken(colors.green, 0.4, colors.base) }, -- changed words in new line
+                -- Git changes in VS Code's colors: blue changed (gitsigns.lua), red old and green new words (codediff.lua)
+                GitSignsChange = { fg = colors.blue },
+                GitChangedWordsOld = { bg = darken(colors.red, 0.4, colors.base) },
+                GitChangedWordsNew = { bg = darken(colors.green, 0.4, colors.base) },
             }
         end,
     },

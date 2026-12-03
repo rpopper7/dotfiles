@@ -1,6 +1,6 @@
 -- left of the text, like VS Code: line number, Git bar, then fold arrows that show while the mouse is over this area
 local hovered_win -- window whose number area the mouse is over
-local diff_ns = vim.api.nvim_create_namespace("MiniDiffViz") -- where mini.diff puts its Git bars
+local diff_ns = vim.api.nvim_create_namespace("gitsigns_signs_") -- where gitsigns.lua puts its Git bars
 
 local function git_bar(buf, lnum) -- 1 cell wide, like vs code's thin bar (sign col is 2)
     local marks = vim.api.nvim_buf_get_extmarks(buf, diff_ns, { lnum - 1, 0 }, { lnum - 1, -1 }, { details = true })
@@ -25,13 +25,14 @@ end
 function _G.StatusColumn()
     local win = vim.g.statusline_winid
     local buf = vim.api.nvim_win_get_buf(win)
-    if vim.bo[buf].buftype ~= "" then
+    local in_diff = vim.t[vim.api.nvim_win_get_tabpage(win)].codediff -- both sides get numbers, no Git bar, like VS Code
+    if vim.bo[buf].buftype ~= "" and not (in_diff and vim.bo[buf].buftype == "nowrite") then
         return "" -- sidebar, help, terminal...
     end
     local arrow = vim.api.nvim_win_call(win, function()
         return fold_arrow(vim.v.lnum, win == hovered_win)
     end)
-    return "%l" .. git_bar(buf, vim.v.lnum) .. "%#FoldColumn#%@v:lua.FoldArrowClick@" .. arrow .. "%T%* "
+    return "%l" .. (in_diff and " " or git_bar(buf, vim.v.lnum)) .. "%#FoldColumn#%@v:lua.FoldArrowClick@" .. arrow .. "%T%* "
 end
 
 function _G.FoldArrowClick(_, _, button) -- left-click an arrow to close or open the fold
@@ -49,6 +50,12 @@ function _G.FoldArrowClick(_, _, button) -- left-click an arrow to close or open
 end
 
 vim.o.statuscolumn = "%!v:lua.StatusColumn()"
+vim.api.nvim_create_autocmd("User", { -- mark diff tabs (codediff.lua)
+    pattern = "CodeDiffOpen",
+    callback = function(event)
+        vim.t[event.data.tabpage].codediff = true
+    end,
+})
 vim.o.mousemoveevent = true -- needed to know where the mouse is
 vim.keymap.set({ "n", "i", "v" }, "<MouseMove>", function()
     local pos = vim.fn.getmousepos()

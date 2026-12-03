@@ -109,7 +109,7 @@ return {
             separator = { left = "", right = "" }, -- no divider bars
             sources = { -- Nerd Font icons: folder, file, Git branch
                 { source = "filesystem", display_name = "\u{f07b} Files" },
-                { source = "buffers", display_name = "\u{f15b} Open Files" },
+                { source = "buffers", display_name = "\u{f15b} Open" },
                 { source = "git_status", display_name = "\u{e725} Git" },
             },
         },
@@ -137,15 +137,11 @@ return {
         git_status = {
             components = { name = name },
             commands = {
-                -- opening a file from the Git tab also shows its changes inline (minidiff.lua)
+                -- opening a file from the Git tab also opens its diff, like VS Code (codediff.lua)
                 open = function(state)
                     require("neo-tree.sources.common.commands").open(state)
-                    vim.schedule(function() -- after mini.diff starts tracking the file
-                        local diff = require("mini.diff")
-                        local data = diff.get_buf_data(0) -- nil if a folder was opened
-                        if data and not data.overlay then
-                            diff.toggle_overlay(0)
-                        end
+                    vim.schedule(function() -- after the file has opened; folders and new files are skipped
+                        vim.cmd("GitChanges!")
                     end)
                 end,
             },
