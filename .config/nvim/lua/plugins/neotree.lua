@@ -1,3 +1,15 @@
+-- the top folder shows just its name, like VS Code ("dotfiles", not the whole path)
+local function name(config, node, state)
+    local result = require("neo-tree.sources.common.components").name(config, node, state)
+    if node:get_depth() == 1 then
+        result.text = vim.fn.fnamemodify(node.path, ":t")
+    end
+    return result
+end
+
+local current_file -- the file open in the editor; its row in the sidebar is highlighted and bold, like VS Code
+local current_ns = vim.api.nvim_create_namespace("neotree_current_file")
+
 return {
     -- file sidebar like VS Code's, with tabs for files, open files and Git changes
     "nvim-neo-tree/neo-tree.nvim",
@@ -11,6 +23,40 @@ return {
                 local file = vim.api.nvim_buf_get_name(0)
                 if vim.fn.argc() == 1 and vim.fn.filereadable(file) == 1 and vim.fs.root(file, ".git") then
                     vim.cmd("Neotree show")
+                end
+            end,
+        })
+        -- highlight the open file's row each time the sidebar is drawn, so it's always on the right row
+        vim.api.nvim_set_decoration_provider(current_ns, {
+            on_win = function(_, _, buf)
+                return vim.bo[buf].filetype == "neo-tree"
+            end,
+            on_line = function(_, _, buf, row)
+                local state = require("neo-tree.sources.manager").get_state(vim.b[buf].neo_tree_source)
+                local node = state.tree and state.tree:get_node(row + 1)
+                if node and node.path == current_file then
+                    local opts = { end_row = row + 1, hl_group = "NeoTreeCurrentFile", hl_eol = true, ephemeral = true }
+                    vim.api.nvim_buf_set_extmark(buf, current_ns, row, 0, opts)
+                end
+            end,
+        })
+        vim.api.nvim_create_autocmd("BufEnter", {
+            callback = function(args)
+                if vim.bo[args.buf].buftype == "" then
+                    current_file = vim.api.nvim_buf_get_name(args.buf)
+                    for _, win in ipairs(vim.api.nvim_list_wins()) do -- move the highlight now
+                        if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "neo-tree" then
+                            vim.api.nvim__redraw({ win = win, valid = false })
+                        end
+                    end
+                end
+            end,
+        })
+        -- cursor row only while in the sidebar, like VS Code, so it doesn't cover the open file's highlight
+        vim.api.nvim_create_autocmd({ "WinEnter", "WinLeave" }, {
+            callback = function(args)
+                if vim.bo[args.buf].filetype == "neo-tree" then
+                    vim.wo.cursorline = args.event == "WinEnter"
                 end
             end,
         })
@@ -34,10 +80,12 @@ return {
     opts = {
         close_if_last_window = true, -- quit nvim instead of leaving only the sidebar
         event_handlers = {
-            { -- scroll the file list normally, ignoring options.lua's scrolloff
+            { -- ignore options.lua's scroll margins: scroll the list normally, and don't slide sideways on long names
                 event = "neo_tree_window_after_open",
                 handler = function(args)
                     vim.wo[args.winid].scrolloff = 0
+                    vim.wo[args.winid].sidescrolloff = 0
+                    vim.wo[args.winid].cursorline = args.winid == vim.api.nvim_get_current_win() -- see WinEnter below
                 end,
             },
         },
@@ -45,6 +93,15 @@ return {
             width = function()
                 return vim.g.NEOTREE_WIDTH or 40
             end,
+            mappings = { -- one click opens a folder or file, like VS Code
+                ["<LeftRelease>"] = function(state)
+                    local pos = vim.fn.getmousepos()
+                    if pos.winid == state.winid and pos.line == vim.fn.line(".") then -- on an item, not the tabs
+                        state.commands.open(state)
+                    end
+                end,
+                ["<2-LeftMouse>"] = "none", -- a double click would toggle a folder twice
+            },
         },
         source_selector = {
             winbar = true, -- clickable tabs at the top
@@ -57,6 +114,12 @@ return {
             },
         },
         default_component_configs = {
+            icon = { -- folders show VS Code's arrows instead of folder icons (same chevrons as the fold arrows)
+                folder_closed = "\u{eab6}",
+                folder_open = "\u{eab4}",
+                folder_empty = "\u{eab6}",
+                folder_empty_open = "\u{eab4}",
+            },
             git_status = {
                 symbols = { -- VS Code's letters; empty hides the extra staged/unstaged icon
                     added = "A",
@@ -72,6 +135,7 @@ return {
             },
         },
         git_status = {
+            components = { name = name },
             commands = {
                 -- opening a file from the Git tab also shows its changes inline (minidiff.lua)
                 open = function(state)
@@ -86,7 +150,9 @@ return {
                 end,
             },
         },
+        buffers = { components = { name = name } },
         filesystem = {
+            components = { name = name },
             follow_current_file = { enabled = true }, -- highlight the open file in the tree
             filtered_items = { hide_dotfiles = false, never_show = { ".git" } }, -- show dotfiles, like VS Code
         },
