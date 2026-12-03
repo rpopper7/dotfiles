@@ -1,5 +1,6 @@
--- the right-click menu, rebuilt on each right-click for where you clicked
--- it replaces Neovim's own menu (:help default-mouse)
+-- Replacement for Neovim's right click menu
+-- Rebuilds on each right-click contextually for where you clicked
+
 local group = vim.api.nvim_create_augroup("menu", {})
 vim.cmd("autocmd! nvim.popupmenu")
 
@@ -20,7 +21,11 @@ end
 local file_menu = {
     {
         { "\u{ea9c}", "Go to Definition", run = { ni = "<Cmd>lua vim.lsp.buf.definition()<CR>" }, show = has_lsp },
+        { "\u{ea74}", "Show Info", run = { ni = "<Cmd>lua vim.lsp.buf.hover()<CR>" }, show = has_lsp },
+        { "\u{eb36}", "Find References", run = { ni = "<Cmd>Telescope lsp_references<CR>" }, show = has_lsp },
+        { "\u{ea73}", "Rename Symbol", run = { ni = "<Cmd>lua vim.lsp.buf.rename()<CR>" }, show = has_lsp },
         { "\u{ea6c}", "Show Problem", run = { ni = "<Cmd>lua vim.diagnostic.open_float()<CR>" }, show = on_problem },
+        { "\u{ea61}", "Quick Fix", run = { ni = "<Cmd>lua vim.lsp.buf.code_action()<CR>" }, show = on_problem },
         {
             "\u{eb14}",
             "Open Link",
@@ -72,7 +77,8 @@ local function build(menu, mode, remap)
         for _, item in ipairs(shown) do
             local label = item[1] .. "  " .. item[2] -- icon, two spaces, name
             local name = label:gsub("([ .])", "\\%1") -- menu names escape spaces and dots
-            vim.cmd(menu_cmd .. " PopUp." .. name .. " " .. run_in(item, mode))
+            local mark = "<Cmd>lua vim.g.menu_chosen = vim.uv.now()<CR>" -- tells click-to-type an item was chosen
+            vim.cmd(menu_cmd .. " PopUp." .. name .. " " .. mark .. run_in(item, mode))
             any_shown = true
         end
     end
@@ -81,6 +87,8 @@ end
 vim.api.nvim_create_autocmd("MenuPopup", {
     group = group,
     callback = function(args)
+        require("lualine").refresh({ place = { "statusline" }, force = true }) -- lualine waits for a timer; update it now
+        vim.cmd.redrawstatus() -- and draw it before the menu covers the screen
         if vim.bo.filetype == "neo-tree" then
             build(sidebar_menu, args.match, true) -- remap, so the keys run neo-tree's actions
         else

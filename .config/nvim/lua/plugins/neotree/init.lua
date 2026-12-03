@@ -22,6 +22,7 @@ return {
     },
     opts = {
         close_if_last_window = true, -- quit nvim instead of leaving only the sidebar
+        trash = { command = vim.fn.has("mac") == 1 and { "trash" } or nil },
         event_handlers = {
             {
                 event = "neo_tree_window_after_open",
