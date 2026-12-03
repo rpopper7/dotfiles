@@ -1,4 +1,5 @@
 -- left of the text: line number, Git bar, then fold arrows that show while the mouse is over this area
+local group = vim.api.nvim_create_augroup("statuscolumn", {})
 local hovered_win -- window whose number area the mouse is over
 
 local function git_bar(buf, lnum) -- 1 cell wide
@@ -33,7 +34,7 @@ function _G.StatusColumn()
     if vim.bo[buf].buftype ~= "" and not (in_diff and vim.bo[buf].buftype == "nowrite") then
         return "" -- sidebar, help, terminal...
     end
-    if require("config.filetabs").is_empty_page(buf) then
+    if require("ui.filetabs").is_empty_page(buf) then
         return "" -- blank until you type in it
     end
     local arrow = vim.api.nvim_win_call(win, function()
@@ -59,13 +60,23 @@ function _G.FoldArrowClick(_, _, button) -- left-click an arrow to close or open
 end
 
 vim.o.statuscolumn = "%!v:lua.StatusColumn()"
+
 vim.api.nvim_create_autocmd("User", { -- mark diff tabs (codediff.lua)
+    group = group,
     pattern = "CodeDiffOpen",
     callback = function(event)
         vim.t[event.data.tabpage].codediff = true
     end,
 })
+
+local function redraw(win) -- where the arrows appear or disappear
+    if win and vim.api.nvim_win_is_valid(win) then
+        vim.api.nvim__redraw({ win = win, statuscolumn = true })
+    end
+end
+
 vim.o.mousemoveevent = true -- needed to know where the mouse is
+
 -- watch mouse moves instead of mapping <MouseMove>: a mapping takes the move away from the right-click menu,
 -- which then closes as soon as the mouse moves
 local mouse_move = vim.keycode("<MouseMove>")
@@ -79,10 +90,7 @@ vim.on_key(function(key)
     if win ~= hovered_win then
         local old = hovered_win
         hovered_win = win
-        for _, w in pairs({ old, win }) do -- redraw where the arrows appear or disappear
-            if vim.api.nvim_win_is_valid(w) then
-                vim.api.nvim__redraw({ win = w, statuscolumn = true })
-            end
-        end
+        redraw(old)
+        redraw(win)
     end
-end)
+end, vim.api.nvim_create_namespace("statuscolumn")) -- named, so reloading replaces instead of adding

@@ -1,5 +1,5 @@
 return {
-    -- formats code only when asked, from the right-click menu (Lua with stylua)
+    -- formats code only when asked, from the right-click menu
     "stevearc/conform.nvim",
     lazy = true, -- loads the first time it's used
     init = function()
@@ -12,15 +12,17 @@ return {
             local last_col = #vim.fn.getline(args.line2)
             require("conform").format({ range = { start = { args.line1, 0 }, ["end"] = { args.line2, last_col } } })
         end, { range = true })
-
-        -- right-click menu entries
-        vim.cmd([[
-            nnoremenu PopUp.Format\ File <Cmd>FormatFile<CR>
-            vnoremenu PopUp.Format\ File <Esc><Cmd>FormatFile<CR>
-            vnoremenu PopUp.Format\ Selection :FormatSelection<CR>
-        ]])
     end,
     opts = {
-        formatters_by_ft = { lua = { "stylua" } },
+        formatters_by_ft = { 
+            lua = { "stylua" },
+            javascript = { "prettier" },
+            javascriptreact = { "prettier" },
+            typescript = { "prettier" },
+            typescriptreact = { "prettier" },
+            css = { "prettier" },
+            json = { "prettier" },
+            jsonc = { "prettier" },
+        },
     },
 }

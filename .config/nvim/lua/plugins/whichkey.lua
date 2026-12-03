@@ -3,6 +3,20 @@ return {
     "folke/which-key.nvim",
     event = "VeryLazy", -- load right after startup
     opts = {
+        preset = "helix", -- small box with rounded corners
+        win = {
+            col = 0, -- bottom left
+            title = " Shortcuts ",
+            footer = true, -- the keys pressed so far, like Space > Find
+        },
+        icons = { 
+            mappings = false, -- no colored icon on every item
+            keys = { Space = "Space" }, -- the word instead of icon
+        },
+        -- selecting text doesn't pop up every key; it shows up after a key like space or g
+        defer = function(ctx)
+            return ctx.mode == "v" or ctx.mode == "V" or ctx.mode == "<C-V>"
+        end,
         spec = { -- names for groups of shortcuts
             { "<leader>f", group = "Find" },
             { "<leader>g", group = "Git" },

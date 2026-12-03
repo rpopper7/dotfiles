@@ -1,90 +1,4 @@
-local function is_sidebar(win)
-    return vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "neo-tree"
-end
-
--- open the sidebar (cursor stays in the file) when nvim starts on a file in a Git repo
-local function open_on_startup()
-    vim.api.nvim_create_autocmd("VimEnter", {
-        callback = function()
-            local file = vim.api.nvim_buf_get_name(0)
-            -- resolve: a stowed dotfile like ~/.zshrc links into the repo, but ~ itself isn't one
-            if vim.fn.argc() == 1 and vim.fn.filereadable(file) == 1 and vim.fs.root(vim.fn.resolve(file), ".git") then
-                vim.cmd("Neotree show")
-            end
-        end,
-    })
-end
-
--- the open file's row in the sidebar is highlighted and bold
--- drawn each time the sidebar is, so it's always on the right row
-local current_file
-local current_ns = vim.api.nvim_create_namespace("neotree_current_file")
-local drawn_state -- neo-tree's state for the sidebar being drawn
-local function highlight_open_file()
-    vim.api.nvim_set_decoration_provider(current_ns, {
-        on_win = function(_, win)
-            -- nil until neo-tree has finished setting up the window: skip drawing until then
-            drawn_state = is_sidebar(win) and require("neo-tree.sources.manager").get_state_for_window(win) or nil
-            return drawn_state ~= nil
-        end,
-        on_line = function(_, _, buf, row)
-            local node = drawn_state.tree and drawn_state.tree:get_node(row + 1)
-            if node and node.path == current_file then
-                local opts = { end_row = row + 1, hl_group = "NeoTreeCurrentFile", hl_eol = true, ephemeral = true }
-                vim.api.nvim_buf_set_extmark(buf, current_ns, row, 0, opts)
-            end
-        end,
-    })
-    vim.api.nvim_create_autocmd("BufEnter", {
-        callback = function(args)
-            if vim.bo[args.buf].buftype == "" then
-                current_file = vim.api.nvim_buf_get_name(args.buf)
-                for _, win in ipairs(vim.api.nvim_list_wins()) do -- move the highlight now
-                    if is_sidebar(win) then
-                        vim.api.nvim__redraw({ win = win, valid = false })
-                    end
-                end
-            end
-        end,
-    })
-end
-
--- only show where you are while you're in the sidebar: the cursor row
--- so it doesn't cover the open file's highlight, no text cursor to cover a letter
--- NeoTreeHiddenCursor is fully see through with catppuccin.lua, : commands still show
-local function sidebar_focused(win, focused)
-    vim.wo[win][0].cursorline = focused
-    local hidden = "n-v-sm:NeoTreeHiddenCursor"
-    if focused then
-        vim.opt.guicursor:append(hidden)
-    else
-        vim.opt.guicursor:remove(hidden)
-    end
-end
-local function style_focus()
-    vim.api.nvim_create_autocmd({ "WinEnter", "WinLeave" }, {
-        callback = function(args)
-            if vim.bo[args.buf].filetype == "neo-tree" then
-                sidebar_focused(vim.api.nvim_get_current_win(), args.event == "WinEnter")
-            end
-        end,
-    })
-end
-
--- remember the width after dragging the sidebar's edge, also after nvim restarts
-local function remember_width()
-    vim.api.nvim_create_autocmd("WinResized", {
-        callback = function()
-            for _, win in ipairs(vim.v.event.windows) do
-                local width = vim.api.nvim_win_get_width(win)
-                -- skip full width: the sidebar fills the screen for a moment when last file closes
-                if is_sidebar(win) and width < vim.o.columns then
-                    vim.g.NEOTREE_WIDTH = width -- all caps: nvim saves it on exit
-                end
-            end
-        end,
-    })
-end
+local window = require("plugins.neotree.window")
 
 -- the top folder shows just its name, not the whole path
 local function name(config, node, state)
@@ -101,34 +15,24 @@ return {
     branch = "v3.x",
     dependencies = { "nvim-lua/plenary.nvim", "MunifTanjim/nui.nvim", "nvim-tree/nvim-web-devicons" },
     lazy = false, -- neo-tree loads its own parts when needed
-    init = function()
-        open_on_startup()
-        highlight_open_file()
-        style_focus()
-        remember_width()
-    end,
+    init = window.setup,
     keys = {
         { "<leader>e", "<Cmd>Neotree toggle<CR>", desc = "File sidebar" },
         { "<leader>gs", "<Cmd>Neotree git_status<CR>", desc = "Changed files" },
     },
     opts = {
         close_if_last_window = true, -- quit nvim instead of leaving only the sidebar
+        trash = { command = vim.fn.has("mac") == 1 and { "trash" } or nil },
         event_handlers = {
             {
                 event = "neo_tree_window_after_open",
                 handler = function(args)
-                    -- ignore options.lua's scroll margins: scroll the list normally, don't slide sideways on long names
-                    vim.wo[args.winid].scrolloff = 0
-                    vim.wo[args.winid].sidescrolloff = 0
-                    -- WinEnter came before the window was the sidebar, so style it now
-                    sidebar_focused(args.winid, args.winid == vim.api.nvim_get_current_win())
+                    window.on_open(args.winid)
                 end,
             },
         },
         window = {
-            width = function()
-                return vim.g.NEOTREE_WIDTH or 40
-            end,
+            width = 40,
             mappings = { -- one click opens a folder or file
                 ["<LeftRelease>"] = function(state)
                     local pos = vim.fn.getmousepos()
@@ -206,6 +110,7 @@ return {
                 end,
             },
             follow_current_file = { enabled = true }, -- highlight the open file in the tree
+            use_libuv_file_watcher = true, -- show new, renamed and deleted files right away, also ones Claude makes
             filtered_items = { hide_dotfiles = false, never_show = { ".git" } }, -- show dotfiles, hide the .git folder
         },
     },

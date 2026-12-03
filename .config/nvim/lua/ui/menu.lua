@@ -1,0 +1,100 @@
+-- Replacement for Neovim's right-click menu
+-- Rebuilds on each right-click, for where you clicked
+
+pcall(vim.api.nvim_del_augroup_by_name, "nvim.popupmenu")
+
+local function has_lsp()
+    return #vim.lsp.get_clients({ bufnr = 0 }) > 0
+end
+
+local function on_problem()
+    return #vim.diagnostic.get(0, { lnum = vim.fn.line(".") - 1 }) > 0
+end
+
+local function on_link()
+    return vim.fn.expand("<cfile>"):match("^https?://") ~= nil
+end
+
+-- options for the menu, a divider goes between groups
+-- run gives the keys for each mode (n normal, v selection), show controls visibility
+local file_menu = {
+    {
+        { "\u{ea9c}", "Go to Definition", run = { n = "<Cmd>lua vim.lsp.buf.definition()<CR>" }, show = has_lsp },
+        { "\u{ea74}", "Show Info", run = { n = "<Cmd>lua vim.lsp.buf.hover()<CR>" }, show = has_lsp },
+        { "\u{eb36}", "Find References", run = { n = "<Cmd>Telescope lsp_references<CR>" }, show = has_lsp },
+        { "\u{ea73}", "Rename Symbol", run = { n = "<Cmd>lua vim.lsp.buf.rename()<CR>" }, show = has_lsp },
+        { "\u{ea6c}", "Show Problem", run = { n = "<Cmd>lua vim.diagnostic.open_float()<CR>" }, show = on_problem },
+        { "\u{ea61}", "Quick Fix", run = { n = "<Cmd>lua vim.lsp.buf.code_action()<CR>" }, show = on_problem },
+        {
+            "\u{eb14}",
+            "Open Link",
+            run = { n = "<Cmd>lua vim.ui.open(vim.fn.expand('<cfile>'))<CR>" },
+            show = on_link,
+        },
+    },
+    {
+        { "\u{eb84}", "Format File", run = { n = "<Cmd>FormatFile<CR>", v = "<Esc><Cmd>FormatFile<CR>" } },
+        { "\u{eb85}", "Format Selection", run = { v = ":FormatSelection<CR>" } },
+    },
+    {
+        { "\u{f0190}", "Cut", run = { v = '"+x' } },
+        { "\u{ebcc}", "Copy", run = { v = '"+y' } },
+        { "\u{eac0}", "Paste", run = { n = '"+gP', v = '"+P' } },
+        { "\u{f0486}", "Select All", run = { n = "ggVG", v = "gg0oG$" } },
+    },
+}
+
+-- neo-tree's own keys
+local sidebar_menu = {
+    {
+        { "\u{ea7f}", "New File", run = { n = "a" } },
+        { "\u{ea80}", "New Folder", run = { n = "A" } },
+        { "\u{ea73}", "Rename", run = { n = "r" } },
+        { "\u{ea81}", "Move to Trash", run = { n = "T" } },
+    },
+}
+
+-- runs before each item so click-to-type in keybinds.lua knows the click picked an item
+local MARK_CHOSEN = "<Cmd>lua vim.g.menu_chosen = vim.uv.now()<CR>"
+
+local function keys_for(item, mode)
+    for modes, keys in pairs(item.run) do
+        if modes:find(mode, 1, true) then
+            return keys
+        end
+    end
+end
+
+local function build(menu, mode, remap)
+    vim.cmd("silent! aunmenu PopUp")
+    local add = mode .. (remap and "menu" or "noremenu")
+    local first = true
+    for i, group in ipairs(menu) do
+        local shown = vim.tbl_filter(function(item)
+            return keys_for(item, mode) and (not item.show or item.show())
+        end, group)
+        if #shown > 0 then
+            if not first then
+                vim.cmd(mode .. "noremenu PopUp.-" .. i .. "- <Nop>")
+            end
+            first = false
+        end
+        for _, item in ipairs(shown) do
+            local name = (item[1] .. "  " .. item[2]):gsub("[ .]", "\\%0") -- menu names escape spaces and dots
+            vim.cmd(add .. " PopUp." .. name .. " " .. MARK_CHOSEN .. keys_for(item, mode))
+        end
+    end
+end
+
+vim.api.nvim_create_autocmd("MenuPopup", {
+    group = vim.api.nvim_create_augroup("menu", {}),
+    callback = function(args)
+        require("lualine").refresh({ place = { "statusline" }, force = true }) -- lualine updates on a timer so draw it now
+        vim.cmd.redrawstatus()
+        if vim.bo.filetype == "neo-tree" then
+            build(sidebar_menu, args.match, true) -- remap so the keys run neo-tree's actions
+        else
+            build(file_menu, args.match, false)
+        end
+    end,
+})

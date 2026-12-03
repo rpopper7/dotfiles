@@ -1,16 +1,19 @@
--- a newly opened file is a preview (italic tab) that the next one replaces, until you edit,
--- save or double-click it
+-- a newly opened file is a preview (italic tab) that the next one replaces
+-- until you edit, save or double-click it
+local group = vim.api.nvim_create_augroup("previewtab", {})
 local preview -- the preview file's buffer
 
-local function redraw()
-    vim.cmd("redrawstatus!")
+-- is the mouse over the sidebar?
+local function in_sidebar(pos)
+    return pos.winid ~= 0 and vim.bo[vim.api.nvim_win_get_buf(pos.winid)].filetype == "neo-tree"
 end
 
-local function keep(buf) -- turn the preview into a normal tab
-    if buf and buf == preview and vim.api.nvim_buf_is_valid(buf) then -- nil: no file is in preview
+-- turn the preview into a normal tab
+local function keep(buf)
+    if buf == preview and vim.api.nvim_buf_is_valid(buf) then
         vim.b[buf].preview = false
         preview = nil
-        redraw()
+        vim.cmd.redrawstatus({ bang = true })
     end
 end
 
@@ -29,7 +32,7 @@ local function opened(buf)
     local old = preview
     if old and vim.api.nvim_buf_is_valid(old) then
         if vim.bo[old].modified or #vim.fn.win_findbuf(old) > 0 then
-            keep(old) -- still on screen in a split, so leave it open
+            keep(old) -- edited, or still on screen in a split
         else
             -- hide its tab but keep the buffer, so <C-o> and <C-^> can still go back to it
             vim.bo[old].buflisted = false
@@ -40,15 +43,17 @@ local function opened(buf)
     end
     preview = buf
     vim.b[buf].preview = true
-    redraw()
+    vim.cmd.redrawstatus({ bang = true })
 end
 
 vim.api.nvim_create_autocmd("VimEnter", { -- files named on the command line are normal tabs
+    group = group,
     callback = function()
         for _, buf in ipairs(vim.api.nvim_list_bufs()) do
             vim.b[buf].seen = true
         end
         vim.api.nvim_create_autocmd("BufWinEnter", {
+            group = group,
             callback = function(args)
                 vim.schedule(function() -- after plugins have set up their own windows
                     opened(args.buf)
@@ -59,6 +64,7 @@ vim.api.nvim_create_autocmd("VimEnter", { -- files named on the command line are
 })
 
 vim.api.nvim_create_autocmd({ "BufModifiedSet", "BufWritePost" }, {
+    group = group,
     callback = function(args)
         if args.event == "BufWritePost" or vim.bo[args.buf].modified then
             vim.schedule(function()
@@ -68,13 +74,9 @@ vim.api.nvim_create_autocmd({ "BufModifiedSet", "BufWritePost" }, {
     end,
 })
 
-local function in_sidebar(pos) -- is the mouse over the sidebar?
-    return pos.winid ~= 0 and vim.bo[vim.api.nvim_win_get_buf(pos.winid)].filetype == "neo-tree"
-end
-
 vim.keymap.set({ "n", "i", "v" }, "<2-LeftMouse>", function() -- double-click its tab or its row in the sidebar
     local pos = vim.fn.getmousepos()
-    if require("config.filetabs").mouse_on_tabs(pos) or in_sidebar(pos) then
+    if require("ui.filetabs").mouse_on_tabs(pos) or in_sidebar(pos) then
         vim.schedule(function()
             keep(vim.api.nvim_get_current_buf()) -- the file whose tab or row you clicked
         end)

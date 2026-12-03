@@ -16,25 +16,38 @@ map("n", "<C-v>", '"+P', { desc = "Paste" })
 map("i", "<C-v>", "<C-r><C-o>+", { desc = "Paste" })
 map("x", "<C-v>", '"+P', { desc = "Paste over selection" }) -- P keeps the clipboard
 
--- clicking in the text starts typing there; dragging still selects
+-- clicking in the text starts typing there, dragging still selects
 map("n", "<LeftRelease>", function()
     local pos = vim.fn.getmousepos()
     local win = pos.winid
-    if win == 0 or vim.bo[vim.api.nvim_win_get_buf(win)].buftype ~= "" or pos.line == 0 then
+    -- releasing the button on a right-click menu item shouldn't start typing
+    local chosen = vim.g.menu_chosen and vim.uv.now() - vim.g.menu_chosen < 1000
+    vim.g.menu_chosen = nil
+    if win == 0 then
         return -- not a file's text: sidebar, tabs, help...
     end
     if pos.wincol <= vim.fn.getwininfo(win)[1].textoff then
         return -- line numbers and fold arrows
     end
+    if chosen then
+        return
+    end
+    -- clicking off an open right-click menu: the menu took the press, so move cursor here now
+    vim.api.nvim_set_current_win(win)
+    vim.api.nvim_win_set_cursor(win, { pos.line, pos.column - 1 })
     vim.cmd(pos.column > #vim.fn.getline(pos.line) and "startinsert!" or "startinsert")
 end, { desc = "Click to type" })
-vim.api.nvim_create_autocmd("WinEnter", { -- clicking from the text into the sidebar or help leaves Insert mode
+
+-- clicking from the text into the sidebar or help leaves insert mode
+vim.api.nvim_create_autocmd("WinEnter", {
+    group = vim.api.nvim_create_augroup("keybinds", {}),
     callback = function()
         if not vim.bo.modifiable then
             vim.cmd.stopinsert()
         end
     end,
 })
+map("i", "<RightMouse>", "<Esc><RightMouse>", { desc = "Right-click leaves typing first" })
 
 -- deleting, changing or pasting over a selection keeps what's on the clipboard
 map("x", "<BS>", '"_d', { desc = "Delete selection" })

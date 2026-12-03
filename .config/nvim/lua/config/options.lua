@@ -37,4 +37,5 @@ vim.o.foldtext = 'getline(v:foldstart) .. " … "' -- a closed fold shows its fi
 vim.o.mouse = "a" -- all modes, including the command line
 vim.o.winborder = "rounded" -- floating windows
 vim.o.pumborder = "rounded" -- menus, like the right-click menu
-vim.cmd([[silent! aunmenu PopUp.How-to\ disable\ mouse]]) -- right-click menu entry
+vim.o.selection = "old" -- a selection stops at line's last character, so deleting doesn't pull up the next line
+

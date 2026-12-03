@@ -15,7 +15,7 @@ function M.is_empty_page(buf)
 end
 
 -- file windows show bufferline's tabs in their top bar, minus the blank it leaves for the sidebar
-local TABS = "%{%v:lua.require'config.filetabs'.tabs()%}"
+local TABS = "%{%v:lua.require'ui.filetabs'.tabs()%}"
 function M.tabs()
     local draw = rawget(_G, "nvim_bufferline") -- bufferline's draw function, defined once it has loaded
     if not draw then
