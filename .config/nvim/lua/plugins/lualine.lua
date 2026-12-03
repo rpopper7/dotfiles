@@ -5,7 +5,7 @@ return {
     opts = {
         options = {
             theme = "catppuccin-nvim", -- follows the catppuccin flavor
-            globalstatus = true, -- one status bar across the bottom, like VS Code's
+            globalstatus = true, -- one status bar across the bottom, not one per window
         },
         sections = {
             -- lualine's default right side, plus a count of plugin updates

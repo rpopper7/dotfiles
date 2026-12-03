@@ -9,9 +9,18 @@ return {
     -- TEST:
     "folke/todo-comments.nvim",
     dependencies = { "nvim-lua/plenary.nvim" },
-    event = { "BufReadPost", "BufNewFile" }, -- load when a file opens
+    event = "VeryLazy", -- load right after startup
     keys = {
         { "<leader>ft", "<Cmd>TodoTelescope<CR>", desc = "Find TODOs" },
     },
     opts = {},
+    config = function(_, opts)
+        require("todo-comments").setup(opts)
+        -- redraw when a file loads: the first file after a bare `nvim` reuses the empty buffer and stays uncolored
+        vim.api.nvim_create_autocmd("BufReadPost", {
+            callback = function()
+                vim.schedule(require("todo-comments.highlight").update)
+            end,
+        })
+    end,
 }

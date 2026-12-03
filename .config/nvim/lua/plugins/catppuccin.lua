@@ -15,9 +15,10 @@ return {
             return {
                 -- brighter line numbers, easier to read on transparent background
                 LineNr = { fg = colors.overlay1 },
-                NeoTreeGitUntracked = { fg = colors.green }, -- new files green in the sidebar, like VS Code
+                NeoTreeGitUntracked = { fg = colors.green }, -- new files green in the sidebar
                 NeoTreeCurrentFile = { bg = colors.surface1, style = { "bold" } }, -- the open file's row (neotree.lua)
-                -- Git changes in VS Code's colors: blue changed (gitsigns.lua), red old and green new words (codediff.lua)
+                NeoTreeHiddenCursor = { blend = 100, nocombine = true }, -- see-through: no text cursor in the sidebar
+                -- Git changes: blue changed lines (gitsigns.lua), red old and green new words (codediff.lua)
                 GitSignsChange = { fg = colors.blue },
                 GitChangedWordsOld = { bg = darken(colors.red, 0.4, colors.base) },
                 GitChangedWordsNew = { bg = darken(colors.green, 0.4, colors.base) },

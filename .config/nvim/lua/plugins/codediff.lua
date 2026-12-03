@@ -1,5 +1,5 @@
 return {
-    -- VS Code's diff view (its own diff algorithm), opened from the Git tab in neotree.lua
+    -- side-by-side Git diff that highlights changed words, opened from the Git tab in neotree.lua
     "esmuellert/codediff.nvim",
     cmd = "CodeDiff",
     init = function()
@@ -10,7 +10,8 @@ return {
                     vim.notify(msg)
                 end
             end
-            local file = vim.api.nvim_buf_get_name(0)
+            -- resolve: a stowed dotfile like ~/.zshrc links into the repo, but ~ itself isn't one
+            local file = vim.fn.resolve(vim.api.nvim_buf_get_name(0))
             if file == "" or vim.bo.buftype ~= "" then
                 return say("No file to compare here")
             end
@@ -26,6 +27,17 @@ return {
             vim.cmd("CodeDiff file HEAD")
         end, { bang = true })
         vim.cmd([[nnoremenu PopUp.Show\ Git\ Changes <Cmd>GitChanges<CR>]])
+        -- the diff always opens in a new tab, and the sidebar belongs to each tab: show it there too, on the Git tab
+        vim.api.nvim_create_autocmd("User", {
+            pattern = "CodeDiffOpen",
+            callback = function(event)
+                if event.data.mode == "standalone" then -- not codediff's own explorer view
+                    vim.schedule(function()
+                        vim.cmd("Neotree show git_status") -- show doesn't move the cursor out of the diff
+                    end)
+                end
+            end,
+        })
     end,
     keys = {
         { "<leader>gd", "<Cmd>GitChanges<CR>", desc = "Show Git changes" },
@@ -37,6 +49,7 @@ return {
             char_insert = "GitChangedWordsNew",
             char_delete = "GitChangedWordsOld",
         },
+        diff = { layout = "inline" }, -- one pane, old lines shown above the new ones (t toggles side-by-side)
         keymaps = { view = { focus_explorer = false } }, -- keep <leader>e for the sidebar
     },
 }

@@ -9,7 +9,7 @@ return {
         { "[c", "<Cmd>Gitsigns nav_hunk prev<CR>", desc = "Previous change" },
     },
     opts = {
-        signs = { -- VS Code-style thin bars
+        signs = { -- thin bars
             add = { text = "▎" },
             change = { text = "▎" },
             changedelete = { text = "▎" },
@@ -17,6 +17,6 @@ return {
             delete = { text = "▸" },
             topdelete = { text = "▸" },
         },
-        signs_staged_enable = false, -- only changes not yet staged, like VS Code's margin
+        signs_staged_enable = false, -- only changes not yet staged
     },
 }

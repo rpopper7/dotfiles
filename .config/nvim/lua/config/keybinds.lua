@@ -1,24 +1,25 @@
-vim.g.mapleader = " " -- leader key is Space
+local map = vim.keymap.set
 
-vim.keymap.set("n", "<leader>w", vim.cmd.write, { desc = "Save file" })
-vim.keymap.set("n", "<leader>q", vim.cmd.quit, { desc = "Quit" })
+vim.g.mapleader = " "
 
--- VS Code-style editing, deleting, changing or pasting over selection keeps the clipboard
-vim.keymap.set({ "n", "i", "v" }, "<C-_>", "<Cmd>undo<CR>", { desc = "Undo (iTerm sends it for Cmd-Z)" })
-vim.keymap.set("v", "<BS>", '"_d', { desc = "Delete selection" })
-vim.keymap.set("v", "c", '"_c', { desc = "Change selection" })
+map("n", "<leader>w", vim.cmd.write, { desc = "Save file" })
+map("n", "<leader>q", vim.cmd.quit, { desc = "Quit" })
+
+-- iTerm sends Ctrl-_ for Cmd-Z
+map({ "n", "i", "v" }, "<C-_>", "<Cmd>undo<CR>", { desc = "Undo" })
+
+-- deleting, changing or pasting over a selection keeps what's on the clipboard
+map("x", "<BS>", '"_d', { desc = "Delete selection" })
+map("x", "c", '"_c', { desc = "Change selection" })
+
 local paste = vim.paste
----@diagnostic disable-next-line
-vim.paste = function(lines, phase) -- Cmd-V: restore the clipboard after pasting over a selection
-    local clipboard = phase < 2 and vim.fn.getreginfo("+")
+---@diagnostic disable-next-line: duplicate-set-field
+vim.paste = function(lines, phase) -- Cmd-V
+    -- phase -1 is a whole paste, 1 the first chunk of a long one: only these replace the selection
+    local clipboard = (phase == -1 or phase == 1) and vim.fn.getreginfo("+")
     local result = paste(lines, phase)
     if clipboard then
         vim.fn.setreg("+", clipboard)
     end
     return result
 end
-vim.cmd([[aunmenu PopUp.How-to\ disable\ mouse]]) -- remove from the right-click menu
-
--- horizontal scroll goes the right way with macOS natural scrolling
-vim.keymap.set({ "n", "i", "v" }, "<ScrollWheelLeft>", "<ScrollWheelRight>")
-vim.keymap.set({ "n", "i", "v" }, "<ScrollWheelRight>", "<ScrollWheelLeft>")

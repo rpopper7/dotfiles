@@ -1,36 +1,40 @@
--- BEHAVIOR
-vim.o.mouse = "a" -- allows mouse in all modes, incl. the command line
+-- GENERAL
 vim.o.clipboard = "unnamedplus" -- yank and paste use the system clipboard
-vim.o.swapfile = false
 vim.o.undofile = true -- keep undo history after closing a file
+vim.o.swapfile = false
 vim.o.updatetime = 250 -- faster hover and diagnostics (default 4000ms)
-vim.o.timeoutlen = 1000 -- ms to wait for the next key of a shortcut
-vim.o.winborder = "rounded" -- borders on floating windows and popups
-vim.o.pumborder = "rounded" -- and on menus, like the right-click menu
-
--- CURSOR
-vim.o.scrolloff = 15 -- keep # lines visible above and below the cursor
-vim.o.sidescrolloff = 15 -- keep # cols visible left and right of cursor
-vim.o.cursorline = true -- highlight the cursor's line
-vim.o.fillchars = "eob: ,fold: " -- no ~ past the end of a file, no dots after a closed fold
-vim.o.wrap = false -- long lines run off screen and scroll sideways
-
--- COLUMNS
-vim.o.number = true -- line numbers
-vim.o.numberwidth = 2 -- min width of number col (default 4)
-vim.o.signcolumn = "no" -- statuscolumn.lua draws the Git bar itself, thinner
-
--- FOLDING (za toggles a block, zM/zR close/open all; treesitter.lua folds by code structure)
-vim.o.foldmethod = "indent" -- fold by indentation where Treesitter can't
-vim.o.foldlevel = 99 -- open files unfolded
-vim.o.foldtext = 'getline(v:foldstart) .. " … "' -- folded line ends in … like VS Code
 
 -- INDENTATION
-vim.o.tabstop = 4 -- a tab is 4 spaces
-vim.o.shiftwidth = 4 -- indent by 4
-vim.o.expandtab = true -- insert spaces instead of tabs
-vim.o.breakindent = true -- wrapped lines keep their indent
+vim.o.expandtab = true -- spaces, not tabs
+vim.o.tabstop = 4
+vim.o.shiftwidth = 4
 
 -- SEARCH
-vim.o.ignorecase = true -- case-insensitive search...
+vim.o.ignorecase = true -- case-insensitive...
 vim.o.smartcase = true -- ...unless the search has a capital letter
+
+-- CURSOR
+vim.o.cursorline = true
+vim.o.scrolloff = 15 -- lines kept visible above and below the cursor
+vim.o.sidescrolloff = 15 -- columns kept visible left and right of it
+
+-- TEXT
+vim.o.wrap = false
+vim.o.breakindent = true -- if wrap is turned on, wrapped lines keep their indent
+vim.o.fillchars = "eob: ,fold: " -- no ~ past the end of a file, no dots after a closed fold
+
+-- COLUMNS
+vim.o.number = true
+vim.o.numberwidth = 2 -- narrower number column (default 4)
+vim.o.signcolumn = "no" -- statuscolumn.lua draws a thinner Git bar itself
+
+-- FOLDING
+vim.o.foldmethod = "indent" -- where Treesitter can't fold by code structure (treesitter.lua)
+vim.o.foldlevel = 99 -- open files unfolded
+vim.o.foldtext = 'getline(v:foldstart) .. " … "' -- a closed fold shows its first line, then …
+
+-- MOUSE AND POPUPS
+vim.o.mouse = "a" -- all modes, including the command line
+vim.o.winborder = "rounded" -- floating windows
+vim.o.pumborder = "rounded" -- menus, like the right-click menu
+vim.cmd([[silent! aunmenu PopUp.How-to\ disable\ mouse]]) -- right-click menu entry

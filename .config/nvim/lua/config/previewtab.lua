@@ -1,4 +1,4 @@
--- like VS Code: a newly opened file is a preview (italic tab) that the next one replaces, until you edit,
+-- a newly opened file is a preview (italic tab) that the next one replaces, until you edit,
 -- save or double-click it
 local preview -- the preview file's buffer
 
@@ -7,7 +7,7 @@ local function redraw()
 end
 
 local function keep(buf) -- turn the preview into a normal tab
-    if buf == preview and vim.api.nvim_buf_is_valid(buf) then
+    if buf and buf == preview and vim.api.nvim_buf_is_valid(buf) then -- nil: no file is in preview
         vim.b[buf].preview = false
         preview = nil
         redraw()
@@ -18,6 +18,10 @@ local function opened(buf)
     if not vim.api.nvim_buf_is_valid(buf) or vim.b[buf].seen then
         return
     end
+    if vim.b[buf].replaced then -- an earlier preview you went back to: give it its tab again
+        vim.b[buf].replaced = nil
+        vim.bo[buf].buflisted = true
+    end
     if not vim.bo[buf].buflisted or vim.bo[buf].buftype ~= "" or vim.api.nvim_buf_get_name(buf) == "" then
         return -- sidebar, help, empty page...
     end
@@ -27,7 +31,11 @@ local function opened(buf)
         if vim.bo[old].modified or #vim.fn.win_findbuf(old) > 0 then
             keep(old) -- still on screen in a split, so leave it open
         else
-            vim.api.nvim_buf_delete(old, {})
+            -- hide its tab but keep the buffer, so <C-o> and <C-^> can still go back to it
+            vim.bo[old].buflisted = false
+            vim.b[old].preview = false
+            vim.b[old].seen = false
+            vim.b[old].replaced = true
         end
     end
     preview = buf
@@ -60,16 +68,21 @@ vim.api.nvim_create_autocmd({ "BufModifiedSet", "BufWritePost" }, {
     end,
 })
 
+local function in_sidebar(pos) -- is the mouse over the sidebar?
+    return pos.winid ~= 0 and vim.bo[vim.api.nvim_win_get_buf(pos.winid)].filetype == "neo-tree"
+end
+
 vim.keymap.set({ "n", "i", "v" }, "<2-LeftMouse>", function() -- double-click its tab or its row in the sidebar
     local pos = vim.fn.getmousepos()
-    if pos.winid ~= 0 then
-        local buf = vim.api.nvim_win_get_buf(pos.winid)
-        local on_tabs = pos.winrow == 1 and vim.wo[pos.winid].winbar ~= ""
-        if on_tabs or vim.bo[buf].filetype == "neo-tree" then
-            vim.schedule(function()
-                keep(preview)
-            end)
-        end
+    if require("config.filetabs").mouse_on_tabs(pos) or in_sidebar(pos) then
+        vim.schedule(function()
+            keep(vim.api.nvim_get_current_buf()) -- the file whose tab or row you clicked
+        end)
     end
-    return "<2-LeftMouse>" -- elsewhere it selects the word as usual
+    -- in the sidebar the first click already opened the file: do nothing, so the cursor stays in the file
+    -- elsewhere it selects the word as usual
+    return in_sidebar(pos) and "" or "<2-LeftMouse>"
+end, { expr = true })
+vim.keymap.set({ "n", "i", "v" }, "<2-LeftRelease>", function() -- its release would select a word in the file
+    return in_sidebar(vim.fn.getmousepos()) and "" or "<2-LeftRelease>"
 end, { expr = true })

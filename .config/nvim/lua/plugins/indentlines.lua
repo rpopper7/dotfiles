@@ -4,7 +4,7 @@ return {
     main = "ibl", -- the plugin's Lua module isn't named after the repo
     event = { "BufReadPost", "BufNewFile" },
     opts = {
-        indent = { char = "│" }, -- thin line, like VS Code
+        indent = { char = "│" }, -- thin line
         scope = { show_start = false, show_end = false }, -- no underline above and below the block
     },
 }
