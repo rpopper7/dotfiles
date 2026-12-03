@@ -7,12 +7,13 @@ local group = vim.api.nvim_create_augroup("filetabs", {})
 -- the empty page from `nvim some-folder` or closing last file - no tab, no line numbers
 function M.is_empty_page(buf)
     local bo = vim.bo[buf]
-    return vim.api.nvim_buf_get_name(buf) == ""
-        and bo.buflisted -- plugins' hidden buffers are unlisted
+    local name = vim.api.nvim_buf_get_name(buf)
+    return bo.buflisted -- plugins hidden buffers are unlisted
         and bo.buftype == ""
         and not bo.modified
         and vim.api.nvim_buf_line_count(buf) == 1
         and vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == ""
+        and (name == "" or vim.fn.isdirectory(name) == 1) -- the folder  from `nvim-some-folder` before neotree takes it
 end
 
 -- file windows show bufferline's tabs in their top bar, minus the blank it leaves for the sidebar

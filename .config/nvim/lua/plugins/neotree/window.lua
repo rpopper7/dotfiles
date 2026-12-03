@@ -1,19 +1,49 @@
 local wins = require("util.wins")
 local group -- made in M.setup, so a reload replaces the autocmds instead of adding more
 
--- open the sidebar (cursor stays in the file) when nvim starts on a file in a Git repo
+-- open the sidebar when nvim starts on a folder, or a file in a Git repo
+-- during VimEnter, so it's on the first screen isntead of a moment later
 local function open_on_startup()
     vim.api.nvim_create_autocmd("VimEnter", {
         group = group,
         callback = function()
             local file = vim.api.nvim_buf_get_name(0)
+            if vim.fn.argc() ~= 1 then
+                return
+            end
+            if vim.fn.isdirectory(path) == 1 then
+                vim.cmd("Neotree focus dir=" .. vim.fn.fnameescape(path))
             -- resolve: a stowed dotfile like ~/.zshrc links into the repo, but ~ itself isn't one
-            if vim.fn.argc() == 1 and vim.fn.filereadable(file) == 1 and vim.fs.root(vim.fn.resolve(file), ".git") then
+            elseif vim.fn.filereadable(path) == 1 and vim.fs.root(vim.fn.resolve(path), ".git") then
                 vim.cmd("Neotree show")
             end
         end,
     })
 end
+
+-- :q in the sidebar quits nvim when all that's left is the empty page, like close_if_last_window
+local function quit_from_sidebar()
+    vim.api.nvim_create_autocmd("QuitPre", {
+        group = group,
+        callback = function()
+            if not wins.is_sidebar() then
+                return
+            end
+            local others = vim.tbl_filter(function(win)
+                return win ~= vim.api.nvim_get_current_win() and vim.api.nvim_win_get_config(win).relative == ""
+            end, vim.api.nvim_tabpage_list_wins(0))
+            for _, win in ipairs(others) do
+                if not require("ui.filetabs").is_empty_page(vim.api.nvim_win_get_buf(win)) then
+                    return
+                end
+            end
+            for _, win in ipairs(others) do
+                vim.api.nvim_win_close(win, false)
+            end
+        end,
+    })
+end
+
 
 -- the open file's row in the sidebar is highlighted and bold
 -- drawn each time the sidebar is, so it's always on the right row
@@ -130,6 +160,7 @@ local M = {}
 function M.setup()
     group = vim.api.nvim_create_augroup("neotree_window", {})
     open_on_startup()
+    quit_from_sidebar()
     highlight_open_file()
     highlight_hovered_row()
     style_focus()
