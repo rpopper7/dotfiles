@@ -16,6 +16,7 @@ return {
             ensure_installed = {
                 "lua_ls", -- Lua language server
                 "ts_ls", -- TypeScript/JavaScript language server
+                "tailwindcss", -- Tailwind language server
                 "stylua", -- Lua formatter, used by conform.lua
             },
             auto_update = true,

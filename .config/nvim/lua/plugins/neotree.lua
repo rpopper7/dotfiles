@@ -95,6 +95,38 @@ local function name(config, node, state)
     return result
 end
 
+-- right-click in the sidebar shows file actions, which press neo-tree's own keys (a, A, r, T)
+-- everywhere else, the menu shows the usual items
+local file_actions = { "New\\ File", "New\\ Folder", "Rename", "Move\\ to\\ Trash" }
+local function right_click_menu()
+    -- Neovim always shows divider lines, even disabled (blank rows in sidebar) so remove them
+    vim.cmd([[
+        aunmenu PopUp.-1-
+        aunmenu PopUp.-2-
+    ]])
+    vim.cmd([[
+        nmenu PopUp.New\ File a
+        nmenu PopUp.New\ Folder A
+        nmenu PopUp.Rename r
+        nmenu PopUp.Move\ to\ Trash T
+    ]])
+    vim.api.nvim_create_autocmd("MenuPopup", { -- runs on each right-click, before the menu shows
+        callback = function()
+            local in_sidebar = vim.bo.filetype == "neo-tree"
+            if in_sidebar then
+                vim.cmd("amenu disable PopUp.*") -- hide all the text items
+            else
+                vim.cmd("amenu enable PopUp.*")
+                -- let Neovim hide its own items again (like Go to definition when there's no language server)
+                vim.api.nvim_exec_autocmds("MenuPopup", { group = "nvim.popupmenu" })
+            end
+            for _, item in ipairs(file_actions) do
+                vim.cmd("nmenu " .. (in_sidebar and "enable" or "disable") .. " PopUp." .. item)
+            end
+        end,
+    })
+end
+
 return {
     -- file sidebar with tabs for files, open files and Git changes
     "nvim-neo-tree/neo-tree.nvim",
@@ -106,6 +138,7 @@ return {
         highlight_open_file()
         style_focus()
         remember_width()
+        right_click_menu()
     end,
     keys = {
         { "<leader>e", "<Cmd>Neotree toggle<CR>", desc = "File sidebar" },
@@ -120,15 +153,15 @@ return {
                     -- ignore options.lua's scroll margins: scroll the list normally, don't slide sideways on long names
                     vim.wo[args.winid].scrolloff = 0
                     vim.wo[args.winid].sidescrolloff = 0
+                    -- remember the last width you last dragged it to
+                    vim.api.nvim_win_set_width(args.winid, vim.g.NEOTREE_WIDTH or 40)
                     -- WinEnter came before the window was the sidebar, so style it now
                     sidebar_focused(args.winid, args.winid == vim.api.nvim_get_current_win())
                 end,
             },
         },
         window = {
-            width = function()
-                return vim.g.NEOTREE_WIDTH or 40
-            end,
+            width = 40,
             mappings = { -- one click opens a folder or file
                 ["<LeftRelease>"] = function(state)
                     local pos = vim.fn.getmousepos()
@@ -206,6 +239,7 @@ return {
                 end,
             },
             follow_current_file = { enabled = true }, -- highlight the open file in the tree
+            use_libuv_file_watcher = true, -- show new, renamed and deleted files right away, also ones Claude makes
             filtered_items = { hide_dotfiles = false, never_show = { ".git" } }, -- show dotfiles, hide the .git folder
         },
     },

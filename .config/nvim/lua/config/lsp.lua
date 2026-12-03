@@ -1,4 +1,6 @@
--- Language servers, set up without nvim-lspconfig (Mason installs them, see plugins/mason.lua)
+-- Language servers: settings shared by all of them, and which ones are on
+-- Each server is a file with settings in lsp/<name>.lua
+-- Mason installs them (plugins/mason.lua)
 
 vim.diagnostic.config({
     virtual_text = { current_line = true }, -- message on the cursor's line only
@@ -12,24 +14,8 @@ vim.diagnostic.config({
 -- color codes like "#ff9e65" get a colored square before them, not a colored background
 vim.lsp.document_color.enable(true, nil, { style = "virtual" })
 
--- Lua
-vim.lsp.config("lua_ls", {
-    cmd = { "lua-language-server" },
-    filetypes = { "lua" },
-    root_markers = { ".luarc.json", ".luarc.jsonc", ".git" },
-    settings = {
-        Lua = {
-            runtime = { version = "LuaJIT" }, -- the Lua that Neovim runs
-            workspace = { library = { vim.env.VIMRUNTIME } }, -- completion and docs for vim.*
-        },
-    },
+vim.lsp.enable({
+    "lua_ls", -- Lua
+    "ts_ls", -- TypeScript/Javascript
+    "tailwindcss", -- Tailwind classes
 })
-
--- TypeScript/JavaScript
-vim.lsp.config("ts_ls", {
-    cmd = { "typescript-language-server", "--stdio" },
-    filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
-    root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" },
-})
-
-vim.lsp.enable({ "lua_ls", "ts_ls" })
