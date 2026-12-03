@@ -53,6 +53,47 @@ local function highlight_open_file()
     })
 end
 
+-- the row under the mouse is highlighted
+local function highlight_hovered_row()
+    local ns = vim.api.nvim_create_namespace("neotree_hover")
+    local hovered_win, hovered_row
+    vim.api.nvim_set_decoration_provider(ns, {
+        on_win = function(_, win)
+            return win == hovered_win
+        end,
+        on_line = function(_, _, buf, row)
+            if row + 1 == hovered_row then
+                local opts = { end_row = row + 1, hl_group = "NeoTreeHover", hl_eol = true, ephemeral = true }
+                opts.priority = 4000 -- under the open file's highlight
+                vim.api.nvim_buf_set_extmark(buf, ns, row, 0, opts)
+            end
+        end,
+    })
+    local mouse_move = vim.keycode("<MouseMove>") -- mousemoveevent is on in statuscolumn.lua
+    vim.on_key(function(key)
+        if key ~= mouse_move then
+            return
+        end
+        local pos = vim.fn.getmousepos()
+        -- below the list getmousepos still gives the last line, so check that line is where the mouse is
+        local on_item = pos.winid ~= 0
+            and is_sidebar(pos.winid)
+            and pos.line > 0
+            and vim.fn.screenpos(pos.winid, pos.line, 1).row == pos.screenrow
+        local win = on_item and pos.winid or nil
+        local row = on_item and pos.line or nil
+        if win ~= hovered_win or row ~= hovered_row then
+            local old = hovered_win
+            hovered_win, hovered_row = win, row
+            for _, w in pairs({ old, win }) do
+                if vim.api.nvim_win_is_valid(w) then
+                    vim.api.nvim__redraw({ win = w, valid = false })
+                end
+            end
+        end
+    end, ns)
+end
+
 -- only show where you are while you're in the sidebar: the cursor row
 -- so it doesn't cover the open file's highlight, no text cursor to cover a letter
 -- NeoTreeHiddenCursor is fully see through with catppuccin.lua, : commands still show
@@ -98,6 +139,7 @@ function M.setup()
     group = vim.api.nvim_create_augroup("neotree_window", {})
     open_on_startup()
     highlight_open_file()
+    highlight_hovered_row()
     style_focus()
     remember_width()
 end
