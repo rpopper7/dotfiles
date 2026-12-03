@@ -1,0 +1,76 @@
+-- the current file's tab is clear like the editor and the others are gray
+local function highlights()
+    local C = require("catppuccin.palettes").get_palette()
+    local theme = require("catppuccin.special.bufferline").get_theme({
+        styles = { "bold" }, -- catppuccin's default adds italic: here italic only means preview (the group below)
+        custom = {
+            all = {
+                -- other tabs dim, but readable on gray; tabs current in another window (visible) full color
+                background = { fg = C.overlay1 },
+                buffer = { fg = C.overlay1 }, -- the preview tab's colors start from this one
+                duplicate = { fg = C.overlay1 },
+                close_button = { fg = C.overlay1 },
+                buffer_visible = { fg = C.text },
+                duplicate_visible = { fg = C.text },
+                close_button_visible = { fg = C.text },
+            },
+        },
+    })()
+    for name, hl in pairs(theme) do -- catppuccin leaves every tab clear on a transparent background
+        if
+            name ~= "fill"
+            and name ~= "offset_separator"
+            and not name:match("_selected$")
+            and not name:match("_visible$")
+        then
+            hl.bg = C.surface0
+        end
+    end
+    return theme
+end
+
+local function close(buf) -- keeps the window open, and asks first if unsaved
+    require("mini.bufremove").delete(buf)
+end
+
+return {
+    -- clickable file tabs, shown above each file window by filetabs.lua
+    "akinsho/bufferline.nvim",
+    dependencies = { "nvim-tree/nvim-web-devicons", "nvim-mini/mini.bufremove" },
+    event = "VeryLazy",
+    keys = {
+        { "<S-h>", "<Cmd>BufferLineCyclePrev<CR>", desc = "Previous tab" },
+        { "<S-l>", "<Cmd>BufferLineCycleNext<CR>", desc = "Next tab" },
+        { "<leader>x", close, desc = "Close tab" },
+    },
+    opts = function() -- a function so catppuccin is loaded first
+        local groups = require("bufferline.groups")
+        local preview = { -- the preview tab (previewtab.lua) goes last, in italic
+            name = "preview",
+            highlight = { italic = true },
+            separator = { style = groups.separator.none },
+            matcher = function(buf)
+                return vim.b[buf.id].preview == true
+            end,
+        }
+        return {
+            highlights = highlights,
+            options = {
+                groups = { items = { groups.builtin.ungrouped, preview } },
+                indicator = { style = "none" }, -- no colored line; the gray tabs show which is current
+                close_command = close, -- the x on each tab
+                middle_mouse_command = close,
+                right_mouse_command = false, -- keep right-click for the menu (default closes without asking)
+                custom_filter = function(buf)
+                    return not require("config.filetabs").is_empty_page(buf)
+                end,
+                auto_toggle_bufferline = false, -- leave showtabline to config below
+                offsets = { { filetype = "neo-tree" } }, -- so it knows the sidebar's width when fitting tabs
+            },
+        }
+    end,
+    config = function(_, opts)
+        require("bufferline").setup(opts)
+        vim.o.showtabline = 0 -- no row across the screen: filetabs.lua shows the tabs in each file window
+    end,
+}

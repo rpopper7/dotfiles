@@ -1,0 +1,55 @@
+return {
+    -- side-by-side Git diff that highlights changed words, opened from the Git tab in neotree.lua
+    "esmuellert/codediff.nvim",
+    cmd = "CodeDiff",
+    init = function()
+        -- :GitChanges opens the current file's diff in a new tab (q closes); ! skips the messages
+        vim.api.nvim_create_user_command("GitChanges", function(cmd)
+            local say = function(msg)
+                if not cmd.bang then
+                    vim.notify(msg)
+                end
+            end
+            -- resolve: a stowed dotfile like ~/.zshrc links into the repo, but ~ itself isn't one
+            local file = vim.fn.resolve(vim.api.nvim_buf_get_name(0))
+            if file == "" or vim.bo.buftype ~= "" then
+                return say("No file to compare here")
+            end
+            local git = function(...) -- run git in the file's folder, true if it succeeds
+                return vim.system({ "git", ... }, { cwd = vim.fs.dirname(file) }):wait().code == 0
+            end
+            local name = "./" .. vim.fs.basename(file)
+            if not git("cat-file", "-e", "HEAD:" .. name) then
+                return say("New file: no older version to compare")
+            elseif git("diff", "--quiet", "HEAD", "--", name) then
+                return say("No Git changes in this file")
+            end
+            vim.cmd("CodeDiff file HEAD")
+        end, { bang = true })
+        vim.cmd([[nnoremenu PopUp.Show\ Git\ Changes <Cmd>GitChanges<CR>]])
+        -- the diff always opens in a new tab, and the sidebar belongs to each tab: show it there too, on the Git tab
+        vim.api.nvim_create_autocmd("User", {
+            pattern = "CodeDiffOpen",
+            callback = function(event)
+                if event.data.mode == "standalone" then -- not codediff's own explorer view
+                    vim.schedule(function()
+                        vim.cmd("Neotree show git_status") -- show doesn't move the cursor out of the diff
+                    end)
+                end
+            end,
+        })
+    end,
+    keys = {
+        { "<leader>gd", "<Cmd>GitChanges<CR>", desc = "Show Git changes" },
+    },
+    opts = {
+        highlights = { -- same colors as before (catppuccin.lua)
+            line_insert = "DiffAdd",
+            line_delete = "DiffDelete",
+            char_insert = "GitChangedWordsNew",
+            char_delete = "GitChangedWordsOld",
+        },
+        diff = { layout = "inline" }, -- one pane, old lines shown above the new ones (t toggles side-by-side)
+        keymaps = { view = { focus_explorer = false } }, -- keep <leader>e for the sidebar
+    },
+}

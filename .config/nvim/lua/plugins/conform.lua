@@ -13,7 +13,7 @@ return {
             require("conform").format({ range = { start = { args.line1, 0 }, ["end"] = { args.line2, last_col } } })
         end, { range = true })
 
-        -- right-click menu, like VS Code
+        -- right-click menu entries
         vim.cmd([[
             nnoremenu PopUp.Format\ File <Cmd>FormatFile<CR>
             vnoremenu PopUp.Format\ File <Esc><Cmd>FormatFile<CR>

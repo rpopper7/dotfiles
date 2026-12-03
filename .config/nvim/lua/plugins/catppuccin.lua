@@ -11,8 +11,18 @@ return {
         transparent_background = true, -- show iTerm's background
         auto_integrations = true, -- theme installed plugins to match
         custom_highlights = function(colors)
-            -- brighter line numbers, easier to read on transparent background
-            return { LineNr = { fg = colors.overlay1 } }
+            local darken = require("catppuccin.utils.colors").darken
+            return {
+                -- brighter line numbers, easier to read on transparent background
+                LineNr = { fg = colors.overlay1 },
+                NeoTreeGitUntracked = { fg = colors.green }, -- new files green in the sidebar
+                NeoTreeCurrentFile = { bg = colors.surface1, style = { "bold" } }, -- the open file's row (neotree.lua)
+                NeoTreeHiddenCursor = { blend = 100, nocombine = true }, -- see-through: no text cursor in the sidebar
+                -- Git changes: blue changed lines (gitsigns.lua), red old and green new words (codediff.lua)
+                GitSignsChange = { fg = colors.blue },
+                GitChangedWordsOld = { bg = darken(colors.red, 0.4, colors.base) },
+                GitChangedWordsNew = { bg = darken(colors.green, 0.4, colors.base) },
+            }
         end,
     },
     config = function(_, opts)
