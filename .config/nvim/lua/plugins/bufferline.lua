@@ -7,6 +7,7 @@ local function highlights()
             all = {
                 -- other tabs dim, but readable on gray; tabs current in another window (visible) full color
                 background = { fg = C.overlay1 },
+                buffer = { fg = C.overlay1 }, -- the preview tab's colors start from this one
                 duplicate = { fg = C.overlay1 },
                 close_button = { fg = C.overlay1 },
                 buffer_visible = { fg = C.text },

@@ -5,8 +5,36 @@ vim.g.mapleader = " "
 map("n", "<leader>w", vim.cmd.write, { desc = "Save file" })
 map("n", "<leader>q", vim.cmd.quit, { desc = "Quit" })
 
--- iTerm sends Ctrl-_ for Cmd-Z
-map({ "n", "i", "v" }, "<C-_>", "<Cmd>undo<CR>", { desc = "Undo" })
+-- Ctrl shortcuts that work in every mode; copy and cut take the whole line when nothing is selected
+map({ "n", "i", "v" }, "<C-z>", "<Cmd>undo<CR>", { desc = "Undo" })
+map({ "n", "i", "v" }, "<C-s>", "<Cmd>write<CR>", { desc = "Save file" })
+map({ "n", "i" }, "<C-c>", '<Cmd>normal! "+yy<CR>', { desc = "Copy line" })
+map("x", "<C-c>", '"+y', { desc = "Copy selection" })
+map({ "n", "i" }, "<C-x>", '<Cmd>normal! "+dd<CR>', { desc = "Cut line" })
+map("x", "<C-x>", '"+d', { desc = "Cut selection" })
+map("n", "<C-v>", '"+P', { desc = "Paste" })
+map("i", "<C-v>", "<C-r><C-o>+", { desc = "Paste" })
+map("x", "<C-v>", '"+P', { desc = "Paste over selection" }) -- P keeps the clipboard
+
+-- clicking in the text starts typing there; dragging still selects
+map("n", "<LeftRelease>", function()
+    local pos = vim.fn.getmousepos()
+    local win = pos.winid
+    if win == 0 or vim.bo[vim.api.nvim_win_get_buf(win)].buftype ~= "" or pos.line == 0 then
+        return -- not a file's text: sidebar, tabs, help...
+    end
+    if pos.wincol <= vim.fn.getwininfo(win)[1].textoff then
+        return -- line numbers and fold arrows
+    end
+    vim.cmd(pos.column > #vim.fn.getline(pos.line) and "startinsert!" or "startinsert")
+end, { desc = "Click to type" })
+vim.api.nvim_create_autocmd("WinEnter", { -- clicking from the text into the sidebar or help leaves Insert mode
+    callback = function()
+        if not vim.bo.modifiable then
+            vim.cmd.stopinsert()
+        end
+    end,
+})
 
 -- deleting, changing or pasting over a selection keeps what's on the clipboard
 map("x", "<BS>", '"_d', { desc = "Delete selection" })

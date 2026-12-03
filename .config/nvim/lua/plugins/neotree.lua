@@ -185,6 +185,26 @@ return {
         buffers = { components = { name = name } },
         filesystem = {
             components = { name = name },
+            commands = {
+                -- in a diff tab (from the Git tab), close it and open the file in the main tab instead
+                open = function(state)
+                    local node = state.tree:get_node()
+                    if not (vim.t.codediff and node.type == "file") then
+                        return require("neo-tree.sources.filesystem.commands").open(state)
+                    end
+                    local diff_tab = vim.api.nvim_tabpage_get_number(0)
+                    vim.cmd.tabprevious() -- close it from outside: closing from inside leaves its sidebar alone, which quits
+                    vim.cmd.tabclose(diff_tab)
+                    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+                        if vim.bo[vim.api.nvim_win_get_buf(win)].buftype == "" then -- a file window, not the sidebar
+                            vim.api.nvim_set_current_win(win)
+                            break
+                        end
+                    end
+                    vim.cmd.edit(vim.fn.fnameescape(node.path))
+                    vim.cmd("Neotree filesystem show") -- that tab's sidebar may still be on Git
+                end,
+            },
             follow_current_file = { enabled = true }, -- highlight the open file in the tree
             filtered_items = { hide_dotfiles = false, never_show = { ".git" } }, -- show dotfiles, hide the .git folder
         },
