@@ -12,13 +12,6 @@ return {
             local last_col = #vim.fn.getline(args.line2)
             require("conform").format({ range = { start = { args.line1, 0 }, ["end"] = { args.line2, last_col } } })
         end, { range = true })
-
-        -- right-click menu entries
-        vim.cmd([[
-            nnoremenu PopUp.Format\ File <Cmd>FormatFile<CR>
-            vnoremenu PopUp.Format\ File <Esc><Cmd>FormatFile<CR>
-            vnoremenu PopUp.Format\ Selection :FormatSelection<CR>
-        ]])
     end,
     opts = {
         formatters_by_ft = { lua = { "stylua" } },

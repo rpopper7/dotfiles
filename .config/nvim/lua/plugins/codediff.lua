@@ -26,7 +26,7 @@ return {
             end
             vim.cmd("CodeDiff file HEAD")
         end, { bang = true })
-        vim.cmd([[nnoremenu PopUp.Show\ Git\ Changes <Cmd>GitChanges<CR>]])
+
         -- the diff always opens in a new tab, and the sidebar belongs to each tab: show it there too, on the Git tab
         vim.api.nvim_create_autocmd("User", {
             pattern = "CodeDiffOpen",
