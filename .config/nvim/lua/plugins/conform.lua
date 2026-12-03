@@ -1,5 +1,5 @@
 return {
-    -- formats code only when asked, from the right-click menu (Lua with stylua)
+    -- formats code only when asked, from the right-click menu
     "stevearc/conform.nvim",
     lazy = true, -- loads the first time it's used
     init = function()
@@ -14,6 +14,15 @@ return {
         end, { range = true })
     end,
     opts = {
-        formatters_by_ft = { lua = { "stylua" } },
+        formatters_by_ft = { 
+            lua = { "stylua" },
+            javascript = { "prettier" },
+            javascriptreact = { "prettier" },
+            typescript = { "prettier" },
+            typescriptreact = { "prettier" },
+            css = { "prettier" },
+            json = { "prettier" },
+            jsonc = { "prettier" },
+        },
     },
 }

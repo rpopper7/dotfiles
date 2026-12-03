@@ -15,6 +15,7 @@ return {
         installer.setup({
             ensure_installed = {
                 "stylua",
+                "prettier",
                 unpack(require("config.servers")), -- must stay last to include every server
             },
             auto_update = true,
