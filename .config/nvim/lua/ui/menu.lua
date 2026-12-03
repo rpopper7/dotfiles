@@ -15,6 +15,13 @@ local function on_link()
     return vim.fn.expand("<cfile>"):match("^https?://") ~= nil
 end
 
+local function has_split()
+    local files = vim.tbl_filter(function(win)
+        return vim.bo[vim.api.nvim_win_get_buf(win)].buftype == ""
+    end, vim.api.nvim_tabpage_list_wins(0))
+    return #files > 1
+end
+
 -- options for the menu, a divider goes between groups
 -- run gives the keys for each mode (n normal, v selection), show controls visibility
 local file_menu = {
@@ -41,6 +48,11 @@ local file_menu = {
         { "\u{ebcc}", "Copy", run = { v = '"+y' } },
         { "\u{eac0}", "Paste", run = { n = '"+gP', v = '"+P' } },
         { "\u{f0486}", "Select All", run = { n = "ggVG", v = "gg0oG$" } },
+    },
+    {
+        { "\u{eb56}", "Split Right", run = { n = "<Cmd>vsplit<CR>" } },
+        { "\u{eb57}", "Split Down", run = { n = "<Cmd>split<CR>" } },
+        { "\u{ea76}", "Close Split", run = { n = "<Cmd>close<CR>" }, show = has_split },
     },
 }
 

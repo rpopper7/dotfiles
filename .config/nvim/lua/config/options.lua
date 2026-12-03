@@ -16,7 +16,7 @@ vim.o.smartcase = true -- ...unless the search has a capital letter
 -- CURSOR
 vim.o.cursorline = true
 vim.o.scrolloff = 15 -- lines kept visible above and below the cursor
-vim.o.sidescrolloff = 15 -- columns kept visible left and right of it
+vim.o.sidescrolloff = 15 -- cols kept visible left and right of cursor
 
 -- TEXT
 vim.o.wrap = false

@@ -29,8 +29,16 @@ local function highlights()
     return theme
 end
 
-local function close(buf) -- keeps the window open, and asks first if unsaved
-    require("mini.bufremove").delete(buf)
+-- keeps the window open, and asks first if unsaved
+local function close(buf)
+    buf = (buf == nil or buf == 0) and vim.api.nvim_get_current_buf() or buf
+    local win = vim.api.nvim_get_current_win()
+    local shown_elsewhere = #vim.fn.win_findbuf(buf) > (vim.api.nvim_win_get_buf(win) == buf and 1 or 0)
+    if vim.api.nvim_win_get_buf(win) == buf and shown_elsewhere then
+        require("mini.bufremove").unshow_in_window(win) -- still open in another split: only leave this one
+    else
+        require("mini.bufremove").delete(buf)
+    end
 end
 
 return {
