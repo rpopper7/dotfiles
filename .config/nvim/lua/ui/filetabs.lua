@@ -25,6 +25,19 @@ function M.tabs()
     return vim.startswith(tabs, blank) and tabs:sub(#blank + 1) or tabs
 end
 
+-- while a bar is drawn its split counts as the current one so each bar would show its own file as selected
+-- instead selected only shows the split you're in, visible to others, other files gray
+function M.style_per_split()
+    local Buffer = require("bufferline.models").Buffer
+    function Buffer:current()
+        local in_this_split = vim.g.actual_curwin == nil or tonumber(vim.g.actual_curwin) == vim.api.nvim_get_current_win()
+        return in_this_split and self.id == vim.api.nvim_get_current_buf()
+    end
+    function Buffer:visible()
+        return self.id == vim.api.nvim_get_current_buf()
+    end
+end
+
 local function update(win)
     vim.wo[win].winbar = vim.bo[vim.api.nvim_win_get_buf(win)].buftype == "" and TABS or ""
 end

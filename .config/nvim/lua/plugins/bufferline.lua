@@ -41,6 +41,17 @@ local function close(buf)
     end
 end
 
+-- tab clicks run in the split that was current so switch to the one clicked first
+local function in_clicked_split(action)
+    return function(buf)
+        local win = vim.fn.getmousepos().winid
+        if win ~= 0 then
+            vim.api.nvim_set_current_win(win)
+        end
+        action(buf)
+    end
+end
+
 return {
     -- clickable file tabs, shown above each file window by filetabs.lua
     "akinsho/bufferline.nvim",
@@ -66,8 +77,9 @@ return {
             options = {
                 groups = { items = { groups.builtin.ungrouped, preview } },
                 indicator = { style = "none" }, -- no colored line; the gray tabs show which is current
-                close_command = close, -- the x on each tab
-                middle_mouse_command = close,
+                close_command = in_clicked_split(close), -- x on the tab
+                left_mouse_command = in_clicked_split(vim.api.nvim_set_current_buf),
+                middle_mouse_command = in_clicked_split(close),
                 right_mouse_command = false, -- keep right-click for the menu (default closes without asking)
                 custom_filter = function(buf)
                     return not require("ui.filetabs").is_empty_page(buf)
@@ -79,6 +91,7 @@ return {
     end,
     config = function(_, opts)
         require("bufferline").setup(opts)
+        require("ui.filetabs").style_per_split()
         vim.o.showtabline = 0 -- no row across the screen: filetabs.lua shows the tabs in each file window
     end,
 }
