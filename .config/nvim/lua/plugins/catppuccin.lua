@@ -8,7 +8,7 @@ return {
         flavour = "auto", -- light or dark, following Neovim's background settings
         background = { light = "latte", dark = "mocha" }, -- latte is the only light flavor
         term_colors = true, -- also color Neovim's :terminal
-        transparent_background = true, -- show iTerm's background
+        transparent_background = true, -- show the terminal's background
         auto_integrations = true, -- theme installed plugins to match
         custom_highlights = function(colors)
             local darken = require("catppuccin.utils.colors").darken

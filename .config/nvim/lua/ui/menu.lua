@@ -27,8 +27,6 @@ local file_menu = {
             run = { ni = "<Cmd>lua vim.ui.open(vim.fn.expand('<cfile>'))<CR>" },
             show = on_link,
         },
-        { "\u{eafd}", "Show Git Changes", run = { ni = "<Cmd>GitChanges<CR>" } },
-        { "\u{ebd1}", "Inspect", run = { ni = "<Cmd>Inspect<CR>" } },
     },
     {
         { "\u{eb84}", "Format File", run = { ni = "<Cmd>FormatFile<CR>", v = "<Esc><Cmd>FormatFile<CR>" } },

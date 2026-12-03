@@ -29,6 +29,7 @@ map("n", "<LeftRelease>", function()
     vim.cmd(pos.column > #vim.fn.getline(pos.line) and "startinsert!" or "startinsert")
 end, { desc = "Click to type" })
 vim.api.nvim_create_autocmd("WinEnter", { -- clicking from the text into the sidebar or help leaves Insert mode
+    group = vim.api.nvim_create_augroup("keybinds", {}),
     callback = function()
         if not vim.bo.modifiable then
             vim.cmd.stopinsert()

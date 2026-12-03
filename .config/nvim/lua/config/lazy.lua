@@ -1,4 +1,4 @@
--- Install lazy.nvim on first run (lazy.nvim's official snippet)
+-- install lazy.nvim on first run (lazy.nvim's official snippet)
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.uv.fs_stat(lazypath) then
     local lazyrepo = "https://github.com/folke/lazy.nvim.git"

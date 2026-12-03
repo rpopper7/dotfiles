@@ -1,3 +1,5 @@
+local group -- made in M.setup, so a reload replaces the autocmds instead of adding more
+
 local function is_sidebar(win)
     return vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "neo-tree"
 end
@@ -5,6 +7,7 @@ end
 -- open the sidebar (cursor stays in the file) when nvim starts on a file in a Git repo
 local function open_on_startup()
     vim.api.nvim_create_autocmd("VimEnter", {
+        group = group,
         callback = function()
             local file = vim.api.nvim_buf_get_name(0)
             -- resolve: a stowed dotfile like ~/.zshrc links into the repo, but ~ itself isn't one
@@ -36,6 +39,7 @@ local function highlight_open_file()
         end,
     })
     vim.api.nvim_create_autocmd("BufEnter", {
+        group = group,
         callback = function(args)
             if vim.bo[args.buf].buftype == "" then
                 current_file = vim.api.nvim_buf_get_name(args.buf)
@@ -63,6 +67,7 @@ local function sidebar_focused(win, focused)
 end
 local function style_focus()
     vim.api.nvim_create_autocmd({ "WinEnter", "WinLeave" }, {
+        group = group,
         callback = function(args)
             if vim.bo[args.buf].filetype == "neo-tree" then
                 sidebar_focused(vim.api.nvim_get_current_win(), args.event == "WinEnter")
@@ -74,6 +79,7 @@ end
 -- remember the width after dragging the sidebar's edge, also after nvim restarts
 local function remember_width()
     vim.api.nvim_create_autocmd("WinResized", {
+        group = group,
         callback = function()
             for _, win in ipairs(vim.v.event.windows) do
                 local width = vim.api.nvim_win_get_width(win)
@@ -89,6 +95,7 @@ end
 local M = {}
 
 function M.setup()
+    group = vim.api.nvim_create_augroup("neotree_window", {})
     open_on_startup()
     highlight_open_file()
     style_focus()

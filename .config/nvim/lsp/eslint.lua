@@ -2,7 +2,7 @@
 return {
     cmd = { "vscode-eslint-language-server", "--stdio" },
     filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
-    -- only start in projects with ESLint configs, the folder holding it is the root
+    -- only start in projects with an ESLint config; the folder holding it is the root
     root_markers = { "eslint.config.mjs", "eslint.config.js", "eslint.config.ts", ".eslintrc.json" },
     workspace_required = true,
 
@@ -62,7 +62,7 @@ return {
             return {}
         end,
         ["eslint/noLibrary"] = function()
-            vim.notify("ESLint isn't installed in this project (npm isntall?)", vim.log.levels.WARN)
+            vim.notify("ESLint isn't installed in this project (npm install?)", vim.log.levels.WARN)
             return {}
         end,
     },

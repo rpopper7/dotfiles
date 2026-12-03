@@ -1,6 +1,6 @@
--- Language servers: settings shared by all of them, and which ones are on
--- Each server is a file with settings in lsp/<name>.lua
--- Mason installs them (plugins/mason.lua)
+-- language servers: settings shared by all of them, and which ones are on
+-- each server is a file with settings in lsp/<name>.lua
+-- mason installs them (plugins/mason.lua)
 
 vim.diagnostic.config({
     virtual_text = { current_line = true }, -- message on the cursor's line only
