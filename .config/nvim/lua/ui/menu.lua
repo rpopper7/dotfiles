@@ -1,5 +1,6 @@
 -- Replacement for Neovim's right-click menu
 -- Rebuilds on each right-click, for where you clicked
+local wins = require("util.wins")
 
 pcall(vim.api.nvim_del_augroup_by_name, "nvim.popupmenu")
 
@@ -16,10 +17,7 @@ local function on_link()
 end
 
 local function has_split()
-    local files = vim.tbl_filter(function(win)
-        return vim.bo[vim.api.nvim_win_get_buf(win)].buftype == ""
-    end, vim.api.nvim_tabpage_list_wins(0))
-    return #files > 1
+    return #wins.files() > 1
 end
 
 -- options for the menu, a divider goes between groups
@@ -66,8 +64,8 @@ local sidebar_menu = {
     },
 }
 
--- runs before each item so click-to-type in keybinds.lua knows the click picked an item
-local MARK_CHOSEN = "<Cmd>lua vim.g.menu_chosen = vim.uv.now()<CR>"
+-- runs before each item so click-to-type in mouse.lua knows the click picked an item
+local MARK_CHOSEN = "<Cmd>lua require('ui.mouse').menu_item_chosen()<CR>"
 
 local function keys_for(item, mode)
     for modes, keys in pairs(item.run) do
@@ -103,7 +101,7 @@ vim.api.nvim_create_autocmd("MenuPopup", {
     callback = function(args)
         require("lualine").refresh({ place = { "statusline" }, force = true }) -- lualine updates on a timer so draw it now
         vim.cmd.redrawstatus()
-        if vim.bo.filetype == "neo-tree" then
+        if wins.is_sidebar() then
             build(sidebar_menu, args.match, true) -- remap so the keys run neo-tree's actions
         else
             build(file_menu, args.match, false)

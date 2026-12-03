@@ -75,16 +75,8 @@ local function redraw(win) -- where the arrows appear or disappear
     end
 end
 
-vim.o.mousemoveevent = true -- needed to know where the mouse is
-
--- watch mouse moves instead of mapping <MouseMove>: a mapping takes the move away from the right-click menu,
--- which then closes as soon as the mouse moves
-local mouse_move = vim.keycode("<MouseMove>")
-vim.on_key(function(key)
-    if key ~= mouse_move then
-        return
-    end
-    local pos = vim.fn.getmousepos()
+-- fold arrows show while the mouse is over the number area
+require("ui.mouse").on_move("statuscolumn", function(pos)
     local info = pos.winid ~= 0 and vim.fn.getwininfo(pos.winid)[1]
     local win = info and pos.wincol <= info.textoff and pos.winid or nil
     if win ~= hovered_win then
@@ -93,4 +85,4 @@ vim.on_key(function(key)
         redraw(old)
         redraw(win)
     end
-end, vim.api.nvim_create_namespace("statuscolumn")) -- named, so reloading replaces instead of adding
+end)

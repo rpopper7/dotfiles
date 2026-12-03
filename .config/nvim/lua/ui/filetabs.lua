@@ -1,5 +1,6 @@
 -- file tabs sit in each file window's top bar, so the sidebar reaches the top
 -- bufferline.lua draws the tabs, this file puts them in place
+local wins = require("util.wins")
 local M = {}
 local group = vim.api.nvim_create_augroup("filetabs", {})
 
@@ -39,7 +40,7 @@ function M.style_per_split()
 end
 
 local function update(win)
-    vim.wo[win].winbar = vim.bo[vim.api.nvim_win_get_buf(win)].buftype == "" and TABS or ""
+    vim.wo[win].winbar = wins.is_file(win) and TABS or ""
 end
 
 -- is the mouse over a file window's tabs? sidebar has a top bar too

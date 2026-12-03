@@ -1,11 +1,12 @@
 -- a newly opened file is a preview (italic tab) that the next one replaces
 -- until you edit, save or double-click it
+local wins = require("util.wins")
 local group = vim.api.nvim_create_augroup("previewtab", {})
 local preview -- the preview file's buffer
 
 -- is the mouse over the sidebar?
 local function in_sidebar(pos)
-    return pos.winid ~= 0 and vim.bo[vim.api.nvim_win_get_buf(pos.winid)].filetype == "neo-tree"
+    return pos.winid ~= 0 and wins.is_sidebar(pos.winid)
 end
 
 -- turn the preview into a normal tab

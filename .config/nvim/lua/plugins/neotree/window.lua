@@ -1,8 +1,5 @@
+local wins = require("util.wins")
 local group -- made in M.setup, so a reload replaces the autocmds instead of adding more
-
-local function is_sidebar(win)
-    return vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "neo-tree"
-end
 
 -- open the sidebar (cursor stays in the file) when nvim starts on a file in a Git repo
 local function open_on_startup()
@@ -27,7 +24,7 @@ local function highlight_open_file()
     vim.api.nvim_set_decoration_provider(current_ns, {
         on_win = function(_, win)
             -- nil until neo-tree has finished setting up the window: skip drawing until then
-            drawn_state = is_sidebar(win) and require("neo-tree.sources.manager").get_state_for_window(win) or nil
+            drawn_state = wins.is_sidebar(win) and require("neo-tree.sources.manager").get_state_for_window(win) or nil
             return drawn_state ~= nil
         end,
         on_line = function(_, _, buf, row)
@@ -44,7 +41,7 @@ local function highlight_open_file()
             if vim.bo[args.buf].buftype == "" then
                 current_file = vim.api.nvim_buf_get_name(args.buf)
                 for _, win in ipairs(vim.api.nvim_list_wins()) do -- move the highlight now
-                    if is_sidebar(win) then
+                    if wins.is_sidebar(win) then
                         vim.api.nvim__redraw({ win = win, valid = false })
                     end
                 end
@@ -69,15 +66,10 @@ local function highlight_hovered_row()
             end
         end,
     })
-    local mouse_move = vim.keycode("<MouseMove>") -- mousemoveevent is on in statuscolumn.lua
-    vim.on_key(function(key)
-        if key ~= mouse_move then
-            return
-        end
-        local pos = vim.fn.getmousepos()
+    require("ui.mouse").on_move("neotree_hover", function(pos)
         -- below the list getmousepos still gives the last line, so check that line is where the mouse is
         local on_item = pos.winid ~= 0
-            and is_sidebar(pos.winid)
+            and wins.is_sidebar(pos.winid)
             and pos.line > 0
             and vim.fn.screenpos(pos.winid, pos.line, 1).row == pos.screenrow
         local win = on_item and pos.winid or nil
@@ -91,7 +83,7 @@ local function highlight_hovered_row()
                 end
             end
         end
-    end, ns)
+    end)
 end
 
 -- only show where you are while you're in the sidebar: the cursor row
@@ -110,7 +102,7 @@ local function style_focus()
     vim.api.nvim_create_autocmd({ "WinEnter", "WinLeave" }, {
         group = group,
         callback = function(args)
-            if vim.bo[args.buf].filetype == "neo-tree" then
+            if wins.is_sidebar() then
                 sidebar_focused(vim.api.nvim_get_current_win(), args.event == "WinEnter")
             end
         end,
@@ -125,7 +117,7 @@ local function remember_width()
             for _, win in ipairs(vim.v.event.windows) do
                 local width = vim.api.nvim_win_get_width(win)
                 -- skip full width: the sidebar fills the screen for a moment when last file closes
-                if is_sidebar(win) and width < vim.o.columns then
+                if wins.is_sidebar(win) and width < vim.o.columns then
                     vim.g.NEOTREE_WIDTH = width -- all caps: nvim saves it on exit
                 end
             end
