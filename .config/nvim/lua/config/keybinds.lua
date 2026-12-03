@@ -23,7 +23,7 @@ map("n", "<LeftRelease>", function()
     -- releasing the button on a right-click menu item shouldn't start typing
     local chosen = vim.g.menu_chosen and vim.uv.now() - vim.g.menu_chosen < 1000
     vim.g.menu_chosen = nil
-    if win == 0 then
+    if win == 0 or vim.bo[vim.api.nvim_win_get_buf(win)].buftype ~= "" or pos.line == 0 then
         return -- not a file's text: sidebar, tabs, help...
     end
     if pos.wincol <= vim.fn.getwininfo(win)[1].textoff then
