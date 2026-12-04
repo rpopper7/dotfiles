@@ -23,6 +23,10 @@ return {
                 GitSignsChange = { fg = colors.blue },
                 GitChangedWordsOld = { bg = darken(colors.red, 0.4, colors.base) },
                 GitChangedWordsNew = { bg = darken(colors.green, 0.4, colors.base) },
+                -- search - the match you're on is solid blue, like the soft blue of the others
+                Search = { fg = colors.yellow, style = { "bold", "underline" } },
+                CurSearch = { bg = colors.yellow, fg = colors.mantle, style = { "bold", "underline" } },
+                IncSearch = { link = "CurSearch" },
             }
         end,
     },

@@ -37,4 +37,14 @@ return {
             },
         },
     },
+    config = function(_, opts)
+        require("lualine").setup(opts)
+        vim.api.nvim_create_autocmd("CmdlineEnter", { -- : and / show the right mode right away, not after lualine's timer
+            group = vim.api.nvim_create_augroup("lualine_cmdline", {}),
+            callback = function()
+                require("lualine").refresh({ place = { "statusline" }, force = true })
+                vim.cmd.redrawstatus()
+            end,
+        })
+    end,
 }
