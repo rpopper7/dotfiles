@@ -44,7 +44,7 @@ local file_menu = {
     {
         { "\u{f0190}", "Cut", run = { v = '"+x' } },
         { "\u{ebcc}", "Copy", run = { v = '"+y' } },
-        { "\u{eac0}", "Paste", run = { n = '"+gP', v = '"+P' } },
+        { "\u{f014d}", "Paste", run = { n = '"+gP', v = '"+P' } },
         { "\u{f0486}", "Select All", run = { n = "ggVG", v = "gg0oG$" } },
     },
     {
@@ -56,14 +56,14 @@ local file_menu = {
                 v = ":<C-u>lua require('grug-far').with_visual_selection({ transient = true, prefills = { paths = vim.fn.expand('%') } })<CR>",
             },
         },
-        { 
+        {
             "\u{eb3c}",
             "Find and Replace",
-            run = { 
+            run = {
                 n = "<Cmd>lua require('grug-far').open({ transient = true })<CR>",
                 v = ":<C-u>lua require('grug-far').with_visual_selection({ transient = true })<CR>",
             },
-        }, 
+        },
     },
     {
         { "\u{eb56}", "Split Right", run = { n = "<Cmd>vsplit<CR>" } },
@@ -82,6 +82,14 @@ local sidebar_menu = {
     },
 }
 
+-- right clicking a file tab, bufferline.lua passes how to close the tab clicked
+local tab_close
+local tab_menu = {
+    {
+        { "\u{ea76}", "Close", run = { nvi = "<Cmd>lua require('ui.menu').close_tab()<CR>" } },
+    },
+}
+
 -- runs before each item so click-to-type in mouse.lua knows the click picked an item
 local MARK_CHOSEN = "<Cmd>lua require('ui.mouse').menu_item_chosen()<CR>"
 
@@ -93,8 +101,9 @@ local function keys_for(item, mode)
     end
 end
 
-local function build(menu, mode, remap)
-    vim.cmd("silent! aunmenu PopUp")
+local function build(menu, mode, remap, name)
+    name = name or "PopUp"
+    vim.cmd("silent! aunmenu " .. name)
     local add = mode .. (remap and "menu" or "noremenu")
     local first = true
     for i, group in ipairs(menu) do
@@ -103,13 +112,13 @@ local function build(menu, mode, remap)
         end, group)
         if #shown > 0 then
             if not first then
-                vim.cmd(mode .. "noremenu PopUp.-" .. i .. "- <Nop>")
+                vim.cmd(mode .. "noremenu " .. name .. ".-" .. i .. "- <Nop>")
             end
             first = false
         end
         for _, item in ipairs(shown) do
-            local name = (item[1] .. "  " .. item[2]):gsub("[ .]", "\\%0") -- menu names escape spaces and dots
-            vim.cmd(add .. " PopUp." .. name .. " " .. MARK_CHOSEN .. keys_for(item, mode))
+            local label = (item[1] .. "  " .. item[2]):gsub("[ .]", "\\%0") -- menu names escape spaces and dots
+            vim.cmd(add .. " " .. name .. "." .. label .. " " .. MARK_CHOSEN .. keys_for(item, mode))
         end
     end
 end
@@ -117,6 +126,10 @@ end
 vim.api.nvim_create_autocmd("MenuPopup", {
     group = vim.api.nvim_create_augroup("menu", {}),
     callback = function(args)
+        if require("ui.filetabs").mouse_on_tabs(vim.fn.getmousepos()) then
+            vim.cmd("silent! aunmenu PopUp") -- tabs have their own menu, empty one doesn't show
+            return
+        end
         require("lualine").refresh({ place = { "statusline" }, force = true }) -- lualine updates on a timer so draw it now
         vim.cmd.redrawstatus()
         if wins.is_sidebar() then
@@ -126,3 +139,20 @@ vim.api.nvim_create_autocmd("MenuPopup", {
         end
     end,
 })
+
+local M = {}
+
+-- bufferline.lua calls this on a tab right-click with a function that closes that tab
+function M.open_tab_menu(close)
+    tab_close = close
+    local mode = vim.fn.mode():sub(1, 1)
+    mode = mode:match("[vV\22]") and "v" or mode == "i" and "i" or "n"
+    build(tab_menu, mode, false, "]TabMenu") -- ] keeps it off the menu bar
+    vim.cmd("popup! ]TabMenu") -- ! opens it at the mouse
+end
+
+function M.close_tab()
+    tab_close()
+end
+
+return M

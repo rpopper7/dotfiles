@@ -8,7 +8,7 @@ local group = vim.api.nvim_create_augroup("filetabs", {})
 function M.is_empty_page(buf)
     local bo = vim.bo[buf]
     local name = vim.api.nvim_buf_get_name(buf)
-    return bo.buflisted -- plugins hidden buffers are unlisted
+    return bo.buflisted -- plugins hidden buffers are unlisted 
         and bo.buftype == ""
         and not bo.modified
         and vim.api.nvim_buf_line_count(buf) == 1

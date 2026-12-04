@@ -37,6 +37,12 @@ local function quit_from_sidebar()
                     return
                 end
             end
+            -- unsaved changes make the quit fail, so keep empty page or sidebar is left alone
+            for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+                if vim.bo[buf].modified then
+                    return
+                end
+            end
             for _, win in ipairs(others) do
                 vim.api.nvim_win_close(win, false)
             end

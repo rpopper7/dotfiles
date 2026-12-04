@@ -38,4 +38,4 @@ vim.o.mouse = "a" -- all modes, including the command line
 vim.o.winborder = "rounded" -- floating windows
 vim.o.pumborder = "rounded" -- menus, like the right-click menu
 vim.o.selection = "old" -- a selection stops at line's last character, so deleting doesn't pull up the next line
-
+vim.o.confirm = true -- :q and :bd ask to save instead of failing
