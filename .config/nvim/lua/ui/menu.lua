@@ -132,7 +132,7 @@ end
 vim.api.nvim_create_autocmd("MenuPopup", {
     group = vim.api.nvim_create_augroup("menu", {}),
     callback = function(args)
-        if require("ui.filetabs").mouse_on_tabs(vim.fn.getmousepos()) then
+        if require("ui.tabbar").mouse_on_tabs(vim.fn.getmousepos()) then
             vim.cmd("silent! aunmenu PopUp") -- tabs have their own menu, empty one doesn't show
             return
         end

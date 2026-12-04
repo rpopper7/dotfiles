@@ -3,6 +3,13 @@ local closetab = require("ui.closetab")
 local wins = require("util.wins")
 local M = {}
 
+local TABS = "%{%v:lua.require'heirline'.eval_winbar()%}" -- what heirline puts in a file window's winbar
+
+-- is the mouse over a file window's tabs? the sidebar has a top bar too
+function M.mouse_on_tabs(pos)
+    return pos.winid ~= 0 and pos.winrow == 1 and vim.wo[pos.winid].winbar == TABS
+end
+
 local function colors()
     return require("catppuccin.palettes").get_palette()
 end
@@ -28,7 +35,7 @@ local overflow = {} -- per window: are tabs hidden to the left or right
 -- the close button under the mouse, an unsaved dot turns into x there
 local hovered_button = require("ui.mouse").on_hover("tabbar", function(pos)
     local here = pos.winrow == 1 and layout[pos.winid]
-    if here and require("ui.filetabs").mouse_on_tabs(pos) then
+    if here and M.mouse_on_tabs(pos) then
         for buf, col in pairs(here.buttons) do
             if pos.wincol - 1 == col or pos.wincol - 1 == col + 1 then -- the button or the space after it
                 return pos.winid, buf
@@ -259,6 +266,55 @@ vim.keymap.set("n", "<leader>x", function()
     closetab.close()
 end, { desc = "Close tab" })
 
+-- scrolling over the tabs switches files, anywhere else scrolls as usual
+local last_switch = 0
+local function scroll_tabs(key, step)
+    return function()
+        local pos = vim.fn.getmousepos()
+        if not M.mouse_on_tabs(pos) then
+            return key
+        end
+        if vim.uv.now() - last_switch > 150 then -- one swipe sends many scroll events
+            last_switch = vim.uv.now()
+            vim.schedule(function()
+                vim.api.nvim_set_current_win(pos.winid)
+                M.cycle(step)
+            end)
+        end
+        return ""
+    end
+end
+
+-- wheel, its normal scroll (left/right swapped by macOS natural scrolling), which way to move through the tabs
+for _, map in ipairs({
+    { "<ScrollWheelUp>", "<ScrollWheelUp>", -1 },
+    { "<ScrollWheelDown>", "<ScrollWheelDown>", 1 },
+    { "<ScrollWheelLeft>", "<ScrollWheelRight>", 1 },
+    { "<ScrollWheelRight>", "<ScrollWheelLeft>", -1 },
+}) do
+    vim.keymap.set({ "n", "i", "v" }, map[1], scroll_tabs(map[2], map[3]), { expr = true })
+end
+
+local group = vim.api.nvim_create_augroup("tabbar", {})
+vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete" }, { -- update the tabs in every file window
+    group = group,
+    callback = function()
+        vim.schedule(function()
+            vim.cmd("redrawstatus!")
+        end)
+    end,
+})
+-- the empty page has no tab, delete it once a file replaces it
+vim.api.nvim_create_autocmd("BufHidden", {
+    group = group,
+    callback = function(args)
+        if wins.is_empty_page(args.buf) then
+            vim.schedule(function()
+                pcall(vim.api.nvim_buf_delete, args.buf, {})
+            end)
+        end
+    end,
+})
 -- what heirline.lua draws
 M.component = {
     Tabs,
