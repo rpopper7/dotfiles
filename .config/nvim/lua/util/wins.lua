@@ -24,4 +24,9 @@ function M.files(tab)
     return vim.tbl_filter(M.is_file, vim.api.nvim_tabpage_list_wins(tab or 0))
 end
 
+-- a tab codediff opened, marked in codediff.lua
+function M.is_diff_tab(tab)
+    return vim.t[tab or 0].codediff == true
+end
+
 return M

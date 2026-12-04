@@ -12,7 +12,7 @@ local function on_problem()
     return #vim.diagnostic.get(0, { lnum = vim.fn.line(".") - 1 }) > 0
 end
 
-local function on_link()
+local function on_link()  
     return vim.fn.expand("<cfile>"):match("^https?://") ~= nil
 end
 

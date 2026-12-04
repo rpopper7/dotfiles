@@ -24,10 +24,16 @@ return {
             elseif git("diff", "--quiet", "HEAD", "--", name) then
                 return say("No Git changes in this file")
             end
-            vim.api.nvim_create_autocmd("TabNewEntered", { -- the diff's new tab: add the sidebar before it's first drawn
+            -- the diff's new tab: add the sidebar before it's first drawn
+            -- codediff opens it after its Git calls, so give up after a moment or a later tab gets it
+            local pending = vim.api.nvim_create_autocmd("TabNewEntered", {
+                group = "codediff",
                 once = true,
                 command = "Neotree show git_status",
             })
+            vim.defer_fn(function()
+                pcall(vim.api.nvim_del_autocmd, pending)
+            end, 2000)
             vim.cmd("CodeDiff file HEAD")
         end, { bang = true })
 
@@ -36,6 +42,7 @@ return {
             group = vim.api.nvim_create_augroup("codediff", {}),
             pattern = "CodeDiffOpen",
             callback = function(event)
+                vim.t[event.data.tabpage].codediff = true -- util/wins.lua is_diff_tab
                 if event.data.mode == "standalone" then -- not codediff's own explorer view
                     vim.schedule(function()
                         vim.cmd("Neotree show git_status") -- show doesn't move the cursor out of the diff

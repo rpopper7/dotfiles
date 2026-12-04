@@ -94,7 +94,7 @@ return {
                 -- in a diff tab (from the Git tab), close it and open the file in the main tab instead
                 open = function(state)
                     local node = state.tree:get_node()
-                    if not (vim.t.codediff and node.type == "file") then
+                    if not (wins.is_diff_tab() and node.type == "file") then
                         return require("neo-tree.sources.filesystem.commands").open(state)
                     end
                     local diff_tab = vim.api.nvim_tabpage_get_number(0)

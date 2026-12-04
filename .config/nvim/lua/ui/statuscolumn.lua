@@ -1,5 +1,6 @@
 -- left of the text: line number, Git bar, then fold arrows that show while the mouse is over this area
-local group = vim.api.nvim_create_augroup("statuscolumn", {})
+local wins = require("util.wins")
+
 local hovered_win -- window whose number area the mouse is over
 
 local function git_bar(buf, lnum) -- 1 cell wide
@@ -30,7 +31,7 @@ end
 function _G.StatusColumn()
     local win = vim.g.statusline_winid
     local buf = vim.api.nvim_win_get_buf(win)
-    local in_diff = vim.t[vim.api.nvim_win_get_tabpage(win)].codediff -- diff tabs: both sides get numbers, no Git bar
+    local in_diff = wins.is_diff_tab(vim.api.nvim_win_get_tabpage(win)) -- diff tabs: both sides get numbers, no Git bar
     if vim.bo[buf].buftype ~= "" and not (in_diff and vim.bo[buf].buftype == "nowrite") then
         return "" -- sidebar, help, terminal...
     end
@@ -60,14 +61,6 @@ function _G.FoldArrowClick(_, _, button) -- left-click an arrow to close or open
 end
 
 vim.o.statuscolumn = "%!v:lua.StatusColumn()"
-
-vim.api.nvim_create_autocmd("User", { -- mark diff tabs (codediff.lua)
-    group = group,
-    pattern = "CodeDiffOpen",
-    callback = function(event)
-        vim.t[event.data.tabpage].codediff = true
-    end,
-})
 
 local function redraw(win) -- where the arrows appear or disappear
     if win and vim.api.nvim_win_is_valid(win) then
