@@ -22,5 +22,5 @@ require("lazy").setup({
     change_detection = { notify = false }, -- reload plugin files on save without a popup
     performance = {
         rtp = { disabled_plugins = { "netrwPlugin" } }, -- using neotree instead, removes flash of this first
-    }
+    },
 })

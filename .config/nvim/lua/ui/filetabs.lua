@@ -8,9 +8,7 @@ local TABS = "%{%v:lua.require'heirline'.eval_winbar()%}" -- what heirline puts 
 
 -- is the mouse over a file window's tabs? sidebar has a top bar too
 function M.mouse_on_tabs(pos)
-    return pos.winid ~= 0
-        and pos.winrow == 1
-        and vim.wo[pos.winid].winbar == TABS
+    return pos.winid ~= 0 and pos.winrow == 1 and vim.wo[pos.winid].winbar == TABS
 end
 
 vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete" }, { -- update the tabs in every file window

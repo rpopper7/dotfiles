@@ -20,7 +20,13 @@ function M.close(buf)
 
     local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":t")
     local buttons = {
-        { label = "Don't Save", key = "d", run = function() remove.delete(buf, true) end },
+        {
+            label = "Don't Save",
+            key = "d",
+            run = function()
+                remove.delete(buf, true)
+            end,
+        },
         { label = "Cancel", key = "c" },
     }
     if name ~= "" then -- a file with no name has nowhere to save to

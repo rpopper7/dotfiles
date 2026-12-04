@@ -76,7 +76,7 @@ local function quit_with_last_file()
                     return vim.bo[buf].buflisted and vim.bo[buf].modified
                 end, vim.api.nvim_list_bufs())
                 if #unsaved == 0 or #vim.api.nvim_list_tabpages() > 1 then
-                    vim.cmd("quit") -- nvim, or just this tab if there are others
+                    vim.cmd.quit() -- nvim, or just this tab if there are others
                     return
                 end
                 -- bring the file back beside the sidebar, then ask
@@ -94,13 +94,19 @@ local function quit_with_last_file()
                         run = function()
                             local ok, err = pcall(vim.cmd.wall)
                             if ok then
-                                vim.cmd("qall")
+                                vim.cmd.qall()
                             else
                                 vim.notify(err, vim.log.levels.ERROR)
                             end
                         end,
                     },
-                    { label = "Don't Save", key = "d", run = function() vim.cmd("qall!") end },
+                    {
+                        label = "Don't Save",
+                        key = "d",
+                        run = function()
+                            vim.cmd("qall!")
+                        end,
+                    },
                     { label = "Cancel", key = "c" }, -- the file stays open
                 })
             end)

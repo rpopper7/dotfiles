@@ -7,7 +7,7 @@ vim.o.mousemoveevent = true
 -- files watching mouse moves, by name so reloading one replaces it
 local watchers = {}
 function M.on_move(name, fn)
-    watchers[name] = fn  
+    watchers[name] = fn
 end
 
 -- on_key instead of mapping <MouseMove>

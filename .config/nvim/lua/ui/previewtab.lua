@@ -10,11 +10,11 @@ local function in_sidebar(pos)
 end
 
 -- turn the preview into a normal tab
-local function keep(buf) 
+local function keep(buf)
     if buf == preview and vim.api.nvim_buf_is_valid(buf) then
         vim.b[buf].preview = false
         preview = nil
-        vim.cmd.redrawstatus({ bang = true })
+        vim.cmd("redrawstatus!")
     end
 end
 
@@ -44,7 +44,7 @@ local function opened(buf)
     end
     preview = buf
     vim.b[buf].preview = true
-    vim.cmd.redrawstatus({ bang = true })
+    vim.cmd("redrawstatus!")
 end
 
 vim.api.nvim_create_autocmd("VimEnter", { -- files named on the command line are normal tabs
