@@ -3,6 +3,7 @@ return {
     "esmuellert/codediff.nvim",
     cmd = "CodeDiff",
     init = function()
+        local group = vim.api.nvim_create_augroup("codediff", {})
         -- :GitChanges opens the current file's diff in a new tab (q closes); ! skips the messages
         vim.api.nvim_create_user_command("GitChanges", function(cmd)
             local say = function(msg)
@@ -27,7 +28,7 @@ return {
             -- the diff's new tab: add the sidebar before it's first drawn
             -- codediff opens it after its Git calls, so give up after a moment or a later tab gets it
             local pending = vim.api.nvim_create_autocmd("TabNewEntered", {
-                group = "codediff",
+                group = group,
                 once = true,
                 command = "Neotree show git_status",
             })
@@ -39,7 +40,7 @@ return {
 
         -- the diff always opens in a new tab, and the sidebar belongs to each tab: show it there too, on the Git tab
         vim.api.nvim_create_autocmd("User", {
-            group = vim.api.nvim_create_augroup("codediff", {}),
+            group = group,
             pattern = "CodeDiffOpen",
             callback = function(event)
                 vim.t[event.data.tabpage].codediff = true -- util/wins.lua is_diff_tab
