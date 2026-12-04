@@ -8,7 +8,7 @@ return {
             globalstatus = true, -- one status bar across the bottom, not one per window
         },
         sections = {
-            -- lualine's default right side, plus a count of plugin updates
+            -- search & find-files buttons, then lualine's default right side + plugin update count
             lualine_x = {
                 { -- clickable buttons
                     function()
