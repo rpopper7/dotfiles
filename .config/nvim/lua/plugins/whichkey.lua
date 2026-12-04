@@ -9,7 +9,7 @@ return {
             title = " Shortcuts ",
             footer = true, -- the keys pressed so far, like Space > Find
         },
-        icons = { 
+        icons = {
             mappings = false, -- no colored icon on every item
             keys = { Space = "Space" }, -- the word instead of icon
         },

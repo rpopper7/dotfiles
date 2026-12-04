@@ -29,8 +29,53 @@ local function highlights()
     return theme
 end
 
-local function close(buf) -- keeps the window open, and asks first if unsaved
-    require("mini.bufremove").delete(buf)
+-- keeps the window open, and asks first if unsaved
+local function close(buf)
+    buf = (buf == nil or buf == 0) and vim.api.nvim_get_current_buf() or buf
+    local remove = require("mini.bufremove")
+    local win = vim.api.nvim_get_current_win()
+    local shown_elsewhere = #vim.fn.win_findbuf(buf) > (vim.api.nvim_win_get_buf(win) == buf and 1 or 0)
+    if vim.api.nvim_win_get_buf(win) == buf and shown_elsewhere then
+        remove.unshow_in_window(win) -- still open in another split: only leave this one
+        return
+    elseif not vim.bo[buf].modified then
+        remove.delete(buf)
+        return
+    end
+
+    local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":t")
+    local buttons = {
+        { label = "Don't Save", key = "d", run = function() remove.delete(buf, true) end },
+        { label = "Cancel", key = "c" },
+    }
+    if name ~= "" then -- a file with no name has nowhere to save to
+        table.insert(buttons, 1, {
+            label = "Save",
+            key = "s",
+            default = true,
+            run = function()
+                local ok, err = pcall(vim.api.nvim_buf_call, buf, vim.cmd.write)
+                if ok then
+                    remove.delete(buf)
+                else
+                    vim.notify(err, vim.log.levels.ERROR)
+                end
+            end,
+        })
+    end
+    require("ui.confirm").ask({ { name ~= "" and name or "This file", "Title" }, { " has unsaved changes" } }, buttons)
+end
+
+-- tab clicks run in the split that was current so switch to the one clicked first
+-- bufferline's commands call close too, so only switch for a real click
+local function in_clicked_split(action)
+    return function(buf)
+        local win = vim.fn.getmousepos().winid
+        if win ~= 0 and require("ui.mouse").clicking() then
+            vim.api.nvim_set_current_win(win)
+        end
+        action(buf)
+    end
 end
 
 return {
@@ -58,11 +103,16 @@ return {
             options = {
                 groups = { items = { groups.builtin.ungrouped, preview } },
                 indicator = { style = "none" }, -- no colored line; the gray tabs show which is current
-                close_command = close, -- the x on each tab
-                middle_mouse_command = close,
-                right_mouse_command = false, -- keep right-click for the menu (default closes without asking)
+                close_command = in_clicked_split(close), -- x on the tab
+                left_mouse_command = in_clicked_split(vim.api.nvim_set_current_buf),
+                middle_mouse_command = in_clicked_split(close),
+                right_mouse_command = in_clicked_split(function(buf) -- tab menu, in menu.lua
+                    require("ui.menu").open_tab_menu(function()
+                        close(buf)
+                    end)
+                end),
                 custom_filter = function(buf)
-                    return not require("ui.filetabs").is_empty_page(buf)
+                    return not require("util.wins").is_empty_page(buf)
                 end,
                 auto_toggle_bufferline = false, -- leave showtabline to config below
                 offsets = { { filetype = "neo-tree" } }, -- so it knows the sidebar's width when fitting tabs
@@ -71,6 +121,7 @@ return {
     end,
     config = function(_, opts)
         require("bufferline").setup(opts)
+        require("ui.filetabs").style_per_split()
         vim.o.showtabline = 0 -- no row across the screen: filetabs.lua shows the tabs in each file window
     end,
 }

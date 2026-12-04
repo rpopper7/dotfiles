@@ -1,18 +1,8 @@
 -- file tabs sit in each file window's top bar, so the sidebar reaches the top
 -- bufferline.lua draws the tabs, this file puts them in place
+local wins = require("util.wins")
 local M = {}
 local group = vim.api.nvim_create_augroup("filetabs", {})
-
--- the empty page from `nvim some-folder` or closing last file - no tab, no line numbers
-function M.is_empty_page(buf)
-    local bo = vim.bo[buf]
-    return vim.api.nvim_buf_get_name(buf) == ""
-        and bo.buflisted -- plugins' hidden buffers are unlisted
-        and bo.buftype == ""
-        and not bo.modified
-        and vim.api.nvim_buf_line_count(buf) == 1
-        and vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == ""
-end
 
 -- file windows show bufferline's tabs in their top bar, minus the blank it leaves for the sidebar
 local TABS = "%{%v:lua.require'ui.filetabs'.tabs()%}"
@@ -21,12 +11,38 @@ function M.tabs()
     if not draw then
         return ""
     end
-    local tabs, blank = draw(), require("bufferline.offset").get().left
+    -- the blank is bufferline internals, if an update moves it the tabs just keep the blank
+    local ok, offset = pcall(function()
+        return require("bufferline.offset").get().left
+    end)
+    local tabs, blank = draw(), ok and type(offset) == "string" and offset or ""
     return vim.startswith(tabs, blank) and tabs:sub(#blank + 1) or tabs
 end
 
+-- while a bar is drawn its split counts as the current one so each bar would show its own file as selected
+-- instead selected only shows the split you're in, visible to others, other files gray
+function M.style_per_split()
+    -- bufferline internals, if an update moves them the tabs keep bufferline's own styling
+    local ok, models = pcall(require, "bufferline.models")
+    if not ok or not models.Buffer then
+        return
+    end
+    local Buffer = models.Buffer
+    function Buffer:current()
+        local in_this_split = vim.g.actual_curwin == nil or tonumber(vim.g.actual_curwin) == vim.api.nvim_get_current_win()
+        return in_this_split and self.id == vim.api.nvim_get_current_buf()
+    end
+    function Buffer:visible()
+        return self.id == vim.api.nvim_get_current_buf()
+    end
+end
+
 local function update(win)
-    vim.wo[win].winbar = vim.bo[vim.api.nvim_win_get_buf(win)].buftype == "" and TABS or ""
+    if wins.is_file(win) then
+        vim.wo[win].winbar = TABS
+    elseif vim.wo[win].winbar == TABS then -- only take ours away, the sidebar has its own
+        vim.wo[win].winbar = ""
+    end
 end
 
 -- is the mouse over a file window's tabs? sidebar has a top bar too
@@ -54,7 +70,7 @@ vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete" }, { -- update the tabs in e
 vim.api.nvim_create_autocmd("BufHidden", { -- delete the empty page once a file replaces it
     group = group,
     callback = function(args)
-        if M.is_empty_page(args.buf) then
+        if wins.is_empty_page(args.buf) then
             vim.schedule(function()
                 pcall(vim.api.nvim_buf_delete, args.buf, {})
             end)

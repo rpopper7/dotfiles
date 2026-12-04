@@ -1,5 +1,6 @@
 -- left of the text: line number, Git bar, then fold arrows that show while the mouse is over this area
-local group = vim.api.nvim_create_augroup("statuscolumn", {})
+local wins = require("util.wins")
+
 local hovered_win -- window whose number area the mouse is over
 
 local function git_bar(buf, lnum) -- 1 cell wide
@@ -30,11 +31,11 @@ end
 function _G.StatusColumn()
     local win = vim.g.statusline_winid
     local buf = vim.api.nvim_win_get_buf(win)
-    local in_diff = vim.t[vim.api.nvim_win_get_tabpage(win)].codediff -- diff tabs: both sides get numbers, no Git bar
+    local in_diff = wins.is_diff_tab(vim.api.nvim_win_get_tabpage(win)) -- diff tabs: both sides get numbers, no Git bar
     if vim.bo[buf].buftype ~= "" and not (in_diff and vim.bo[buf].buftype == "nowrite") then
         return "" -- sidebar, help, terminal...
     end
-    if require("ui.filetabs").is_empty_page(buf) then
+    if wins.is_empty_page(buf) then
         return "" -- blank until you type in it
     end
     local arrow = vim.api.nvim_win_call(win, function()
@@ -61,30 +62,14 @@ end
 
 vim.o.statuscolumn = "%!v:lua.StatusColumn()"
 
-vim.api.nvim_create_autocmd("User", { -- mark diff tabs (codediff.lua)
-    group = group,
-    pattern = "CodeDiffOpen",
-    callback = function(event)
-        vim.t[event.data.tabpage].codediff = true
-    end,
-})
-
 local function redraw(win) -- where the arrows appear or disappear
     if win and vim.api.nvim_win_is_valid(win) then
         vim.api.nvim__redraw({ win = win, statuscolumn = true })
     end
 end
 
-vim.o.mousemoveevent = true -- needed to know where the mouse is
-
--- watch mouse moves instead of mapping <MouseMove>: a mapping takes the move away from the right-click menu,
--- which then closes as soon as the mouse moves
-local mouse_move = vim.keycode("<MouseMove>")
-vim.on_key(function(key)
-    if key ~= mouse_move then
-        return
-    end
-    local pos = vim.fn.getmousepos()
+-- fold arrows show while the mouse is over the number area
+require("ui.mouse").on_move("statuscolumn", function(pos)
     local info = pos.winid ~= 0 and vim.fn.getwininfo(pos.winid)[1]
     local win = info and pos.wincol <= info.textoff and pos.winid or nil
     if win ~= hovered_win then
@@ -93,4 +78,4 @@ vim.on_key(function(key)
         redraw(old)
         redraw(win)
     end
-end, vim.api.nvim_create_namespace("statuscolumn")) -- named, so reloading replaces instead of adding
+end)

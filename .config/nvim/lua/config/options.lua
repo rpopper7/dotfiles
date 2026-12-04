@@ -16,7 +16,7 @@ vim.o.smartcase = true -- ...unless the search has a capital letter
 -- CURSOR
 vim.o.cursorline = true
 vim.o.scrolloff = 15 -- lines kept visible above and below the cursor
-vim.o.sidescrolloff = 15 -- columns kept visible left and right of it
+vim.o.sidescrolloff = 15 -- cols kept visible left and right of cursor
 
 -- TEXT
 vim.o.wrap = false
@@ -38,4 +38,4 @@ vim.o.mouse = "a" -- all modes, including the command line
 vim.o.winborder = "rounded" -- floating windows
 vim.o.pumborder = "rounded" -- menus, like the right-click menu
 vim.o.selection = "old" -- a selection stops at line's last character, so deleting doesn't pull up the next line
-
+vim.o.confirm = true -- :q and :bd ask to save instead of failing
