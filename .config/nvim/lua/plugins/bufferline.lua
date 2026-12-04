@@ -112,7 +112,7 @@ return {
                     end)
                 end),
                 custom_filter = function(buf)
-                    return not require("ui.filetabs").is_empty_page(buf)
+                    return not require("util.wins").is_empty_page(buf)
                 end,
                 auto_toggle_bufferline = false, -- leave showtabline to config below
                 offsets = { { filetype = "neo-tree" } }, -- so it knows the sidebar's width when fitting tabs

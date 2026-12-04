@@ -33,7 +33,7 @@ local function quit_from_sidebar()
                 return win ~= vim.api.nvim_get_current_win() and vim.api.nvim_win_get_config(win).relative == ""
             end, vim.api.nvim_tabpage_list_wins(0))
             for _, win in ipairs(others) do
-                if not require("ui.filetabs").is_empty_page(vim.api.nvim_win_get_buf(win)) then
+                if not wins.is_empty_page(vim.api.nvim_win_get_buf(win)) then
                     return
                 end
             end

@@ -1,4 +1,4 @@
--- what kind of window is this? a file or the sidebar
+-- what kind of window is this? a file, the sidebar, or the empty page
 local M = {}
 
 -- nil once the window has closed
@@ -27,6 +27,18 @@ end
 -- a tab codediff opened, marked in codediff.lua
 function M.is_diff_tab(tab)
     return vim.t[tab or 0].codediff == true
+end
+
+-- the empty page from `nvim some-folder` or closing last file - no tab, no line numbers
+function M.is_empty_page(buf)
+    local bo = vim.bo[buf]
+    local name = vim.api.nvim_buf_get_name(buf)
+    return bo.buflisted -- plugins' hidden buffers are unlisted
+        and bo.buftype == ""
+        and not bo.modified
+        and vim.api.nvim_buf_line_count(buf) == 1
+        and vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == ""
+        and (name == "" or vim.fn.isdirectory(name) == 1) -- the folder from `nvim some-folder` before neotree takes it
 end
 
 return M

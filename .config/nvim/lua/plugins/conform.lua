@@ -14,7 +14,7 @@ return {
         end, { range = true })
     end,
     opts = {
-        formatters_by_ft = { 
+        formatters_by_ft = {
             lua = { "stylua" },
             javascript = { "prettier" },
             javascriptreact = { "prettier" },

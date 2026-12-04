@@ -35,7 +35,7 @@ function _G.StatusColumn()
     if vim.bo[buf].buftype ~= "" and not (in_diff and vim.bo[buf].buftype == "nowrite") then
         return "" -- sidebar, help, terminal...
     end
-    if require("ui.filetabs").is_empty_page(buf) then
+    if wins.is_empty_page(buf) then
         return "" -- blank until you type in it
     end
     local arrow = vim.api.nvim_win_call(win, function()
