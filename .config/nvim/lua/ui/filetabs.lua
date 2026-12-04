@@ -41,7 +41,11 @@ function M.style_per_split()
 end
 
 local function update(win)
-    vim.wo[win].winbar = wins.is_file(win) and TABS or ""
+    if wins.is_file(win) then
+        vim.wo[win].winbar = TABS
+    elseif vim.wo[win].winbar == TABS then -- only take ours away, the sidebar has its own
+        vim.wo[win].winbar = ""
+    end
 end
 
 -- is the mouse over a file window's tabs? sidebar has a top bar too

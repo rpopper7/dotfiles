@@ -10,6 +10,22 @@ return {
         sections = {
             -- lualine's default right side, plus a count of plugin updates
             lualine_x = {
+                { -- clickable buttons
+                    function()
+                        return "\u{ea6d}"
+                    end,
+                    on_click = function()
+                        vim.cmd("Telescope live_grep")
+                    end,
+                },
+                {
+                    function()
+                        return "\u{ea94}"
+                    end,
+                    on_click = function()
+                        vim.cmd("Telescope find_files")
+                    end,
+                },
                 {
                     require("lazy.status").updates,
                     cond = require("lazy.status").has_updates,
@@ -20,6 +36,5 @@ return {
                 "filetype",
             },
         },
-        extensions = { "neo-tree" }, -- just the folder name under the sidebar
     },
 }

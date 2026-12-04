@@ -24,6 +24,10 @@ return {
             elseif git("diff", "--quiet", "HEAD", "--", name) then
                 return say("No Git changes in this file")
             end
+            vim.api.nvim_create_autocmd("TabNewEntered", { -- the diff's new tab: add the sidebar before it's first drawn
+                once = true,
+                command = "Neotree show git_status",
+            })
             vim.cmd("CodeDiff file HEAD")
         end, { bang = true })
 

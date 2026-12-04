@@ -2,12 +2,12 @@ local wins = require("util.wins")
 local group -- made in M.setup, so a reload replaces the autocmds instead of adding more
 
 -- open the sidebar when nvim starts on a folder, or a file in a Git repo
--- during VimEnter, so it's on the first screen isntead of a moment later
+-- during VimEnter, so it's on the first screen instead of a moment later
 local function open_on_startup()
     vim.api.nvim_create_autocmd("VimEnter", {
         group = group,
         callback = function()
-            local file = vim.api.nvim_buf_get_name(0)
+            local path = vim.api.nvim_buf_get_name(0)
             if vim.fn.argc() ~= 1 then
                 return
             end
@@ -44,7 +44,6 @@ local function quit_from_sidebar()
     })
 end
 
-
 -- the open file's row in the sidebar is highlighted and bold
 -- drawn each time the sidebar is, so it's always on the right row
 local current_file
@@ -72,7 +71,7 @@ local function highlight_open_file()
                 current_file = vim.api.nvim_buf_get_name(args.buf)
                 for _, win in ipairs(vim.api.nvim_list_wins()) do -- move the highlight now
                     if wins.is_sidebar(win) then
-                        vim.api.nvim__redraw({ win = win, valid = false })
+                        vim.api.nvim__redraw({ win = win, valid = false, flush = false }) -- redraw with next screen update, not rn
                     end
                 end
             end
