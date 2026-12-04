@@ -77,7 +77,7 @@ vim.api.nvim_create_autocmd({ "BufModifiedSet", "BufWritePost" }, {
 
 vim.keymap.set({ "n", "i", "v" }, "<2-LeftMouse>", function() -- double-click its tab or its row in the sidebar
     local pos = vim.fn.getmousepos()
-    if require("ui.tabbar").mouse_on_tabs(pos) or in_sidebar(pos) then
+    if require("ui.tabbar.actions").mouse_on_tabs(pos) or in_sidebar(pos) then
         vim.schedule(function()
             make_permanent(vim.api.nvim_get_current_buf()) -- the file whose tab or row you clicked
         end)

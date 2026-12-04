@@ -3,7 +3,7 @@ return {
     "rebelot/heirline.nvim",
     dependencies = {
         "nvim-tree/nvim-web-devicons", -- file icons
-        "nvim-mini/mini.bufremove", -- closing a tab keeps its window, closetab.lua
+        "nvim-mini/mini.bufremove", -- closing a tab keeps its window, tabbar/actions.lua
     },
     lazy = false, -- needs to be set up before first windows open
     config = function()
