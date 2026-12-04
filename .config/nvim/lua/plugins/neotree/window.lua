@@ -50,6 +50,64 @@ local function quit_from_sidebar()
     })
 end
 
+-- :q on the last file quits nvim instead of leaving the sidebar alone, asking first if anything's unsaved
+-- neo-tree's close_if_last_window does this but only warns about unsaved files
+local function quit_with_last_file()
+    vim.api.nvim_create_autocmd("WinClosed", {
+        group = group,
+        callback = function(args)
+            local closing = tonumber(args.match)
+            if not closing or vim.api.nvim_win_get_config(closing).relative ~= "" then
+                return -- a popup closing
+            end
+            local others = vim.tbl_filter(function(win)
+                return win ~= closing and vim.api.nvim_win_get_config(win).relative == ""
+            end, vim.api.nvim_tabpage_list_wins(0))
+            if #others ~= 1 or not wins.is_sidebar(others[1]) then
+                return
+            end
+            local sidebar = others[1]
+            vim.schedule(function()
+                if not vim.api.nvim_win_is_valid(sidebar) then
+                    return
+                end
+                vim.api.nvim_set_current_win(sidebar)
+                local unsaved = vim.tbl_filter(function(buf)
+                    return vim.bo[buf].buflisted and vim.bo[buf].modified
+                end, vim.api.nvim_list_bufs())
+                if #unsaved == 0 or #vim.api.nvim_list_tabpages() > 1 then
+                    vim.cmd("quit") -- nvim, or just this tab if there are others
+                    return
+                end
+                -- bring the file back beside the sidebar, then ask
+                vim.cmd("rightbelow vsplit")
+                vim.api.nvim_win_set_width(sidebar, vim.g.NEOTREE_WIDTH or 40)
+                vim.api.nvim_set_current_buf(unsaved[1])
+                local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(unsaved[1]), ":t")
+                local question = #unsaved > 1 and { { #unsaved .. " files", "Title" }, { " have unsaved changes" } }
+                    or { { name ~= "" and name or "This file", "Title" }, { " has unsaved changes" } }
+                require("ui.confirm").ask(question, {
+                    {
+                        label = "Save",
+                        key = "s",
+                        default = true,
+                        run = function()
+                            local ok, err = pcall(vim.cmd.wall)
+                            if ok then
+                                vim.cmd("qall")
+                            else
+                                vim.notify(err, vim.log.levels.ERROR)
+                            end
+                        end,
+                    },
+                    { label = "Don't Save", key = "d", run = function() vim.cmd("qall!") end },
+                    { label = "Cancel", key = "c" }, -- the file stays open
+                })
+            end)
+        end,
+    })
+end
+
 -- the open file's row in the sidebar is highlighted and bold
 -- drawn each time the sidebar is, so it's always on the right row
 local current_file
@@ -166,6 +224,7 @@ function M.setup()
     group = vim.api.nvim_create_augroup("neotree_window", {})
     open_on_startup()
     quit_from_sidebar()
+    quit_with_last_file()
     highlight_open_file()
     highlight_hovered_row()
     style_focus()

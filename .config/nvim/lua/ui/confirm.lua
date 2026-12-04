@@ -67,6 +67,8 @@ function M.ask(question, buttons)
         title_pos = "center",
         style = "minimal",
     })
+    -- the buttons work in normal mode, and a tab clicked while typing would leave it in insert
+    vim.cmd.stopinsert()
     -- hide the cursor while the popup is open, keys and clicks pick the buttons
     local guicursor = vim.o.guicursor
     vim.o.guicursor = "a:ConfirmHiddenCursor"

@@ -88,7 +88,7 @@ local sidebar_menu = {
     },
 }
 
--- right clicking a file tab, bufferline.lua passes how to close the tab clicked
+-- right clicking a file tab, tabbar.lua passes how to close the tab clicked
 local tab_close
 local tab_menu = {
     {
@@ -146,7 +146,7 @@ vim.api.nvim_create_autocmd("MenuPopup", {
 
 local M = {}
 
--- bufferline.lua calls this on a tab right-click with a function that closes that tab
+-- tabbar.lua calls this on a tab right-click with a function that closes that tab
 function M.open_tab_menu(close)
     tab_close = close
     local mode = vim.fn.mode():sub(1, 1)

@@ -10,7 +10,7 @@ local function in_sidebar(pos)
 end
 
 -- turn the preview into a normal tab
-local function keep(buf)
+local function keep(buf) 
     if buf == preview and vim.api.nvim_buf_is_valid(buf) then
         vim.b[buf].preview = false
         preview = nil

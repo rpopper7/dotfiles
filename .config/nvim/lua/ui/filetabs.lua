@@ -1,64 +1,18 @@
--- file tabs sit in each file window's top bar, so the sidebar reaches the top
--- bufferline.lua draws the tabs, this file puts them in place
+-- file tabs sit in each file window's top bar, so sidebar reaches the top
+-- tabbar.lua draws the tabs, this file handles scrolling over them and the empty page
 local wins = require("util.wins")
 local M = {}
 local group = vim.api.nvim_create_augroup("filetabs", {})
 
--- file windows show bufferline's tabs in their top bar, minus the blank it leaves for the sidebar
-local TABS = "%{%v:lua.require'ui.filetabs'.tabs()%}"
-function M.tabs()
-    local draw = rawget(_G, "nvim_bufferline") -- bufferline's draw function, defined once it has loaded
-    if not draw then
-        return ""
-    end
-    -- the blank is bufferline internals, if an update moves it the tabs just keep the blank
-    local ok, offset = pcall(function()
-        return require("bufferline.offset").get().left
-    end)
-    local tabs, blank = draw(), ok and type(offset) == "string" and offset or ""
-    return vim.startswith(tabs, blank) and tabs:sub(#blank + 1) or tabs
-end
-
--- while a bar is drawn its split counts as the current one so each bar would show its own file as selected
--- instead selected only shows the split you're in, visible to others, other files gray
-function M.style_per_split()
-    -- bufferline internals, if an update moves them the tabs keep bufferline's own styling
-    local ok, models = pcall(require, "bufferline.models")
-    if not ok or not models.Buffer then
-        return
-    end
-    local Buffer = models.Buffer
-    function Buffer:current()
-        local in_this_split = vim.g.actual_curwin == nil or tonumber(vim.g.actual_curwin) == vim.api.nvim_get_current_win()
-        return in_this_split and self.id == vim.api.nvim_get_current_buf()
-    end
-    function Buffer:visible()
-        return self.id == vim.api.nvim_get_current_buf()
-    end
-end
-
-local function update(win)
-    if wins.is_file(win) then
-        vim.wo[win].winbar = TABS
-    elseif vim.wo[win].winbar == TABS then -- only take ours away, the sidebar has its own
-        vim.wo[win].winbar = ""
-    end
-end
+local TABS = "%{%v:lua.require'heirline'.eval_winbar()%}" -- what heirline puts in a file window's winbar
 
 -- is the mouse over a file window's tabs? sidebar has a top bar too
 function M.mouse_on_tabs(pos)
-    return rawget(_G, "nvim_bufferline") ~= nil
-        and pos.winid ~= 0
+    return pos.winid ~= 0
         and pos.winrow == 1
         and vim.wo[pos.winid].winbar == TABS
 end
 
-vim.api.nvim_create_autocmd("BufWinEnter", {
-    group = group,
-    callback = function()
-        update(vim.api.nvim_get_current_win())
-    end,
-})
 vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete" }, { -- update the tabs in every file window
     group = group,
     callback = function()
@@ -80,7 +34,7 @@ vim.api.nvim_create_autocmd("BufHidden", { -- delete the empty page once a file 
 
 -- scrolling over the tabs switches files; anywhere else scrolls as usual
 local last_switch = 0
-local function scroll_tabs(key, command)
+local function scroll_tabs(key, step)
     return function()
         local pos = vim.fn.getmousepos()
         if not M.mouse_on_tabs(pos) then
@@ -90,19 +44,19 @@ local function scroll_tabs(key, command)
             last_switch = vim.uv.now()
             vim.schedule(function()
                 vim.api.nvim_set_current_win(pos.winid)
-                vim.cmd(command)
+                require("ui.tabbar").cycle(step)
             end)
         end
         return ""
     end
 end
 
--- wheel, its normal scroll (left/right swapped by macOS natural scrolling, tab command)
+-- wheel, its normal scroll (left/right swapped by macOS natural scrolling), which way to move through the tabs
 for _, map in ipairs({
-    { "<ScrollWheelUp>", "<ScrollWheelUp>", "BufferLineCyclePrev" },
-    { "<ScrollWheelDown>", "<ScrollWheelDown>", "BufferLineCycleNext" },
-    { "<ScrollWheelLeft>", "<ScrollWheelRight>", "BufferLineCycleNext" },
-    { "<ScrollWheelRight>", "<ScrollWheelLeft>", "BufferLineCyclePrev" },
+    { "<ScrollWheelUp>", "<ScrollWheelUp>", -1 },
+    { "<ScrollWheelDown>", "<ScrollWheelDown>", 1 },
+    { "<ScrollWheelLeft>", "<ScrollWheelRight>", 1 },
+    { "<ScrollWheelRight>", "<ScrollWheelLeft>", -1 },
 }) do
     vim.keymap.set({ "n", "i", "v" }, map[1], scroll_tabs(map[2], map[3]), { expr = true })
 end
