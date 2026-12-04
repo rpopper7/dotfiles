@@ -48,6 +48,24 @@ local file_menu = {
         { "\u{f0486}", "Select All", run = { n = "ggVG", v = "gg0oG$" } },
     },
     {
+        {
+            "\u{eb3d}",
+            "Replace in File",
+            run = {
+                n = "<Cmd>lua require('grug-far').open({ transient = true, prefills = { paths = vim.fn.expand('%') } })<CR>",
+                v = ":<C-u>lua require('grug-far').with_visual_selection({ transient = true, prefills = { paths = vim.fn.expand('%') } })<CR>",
+            },
+        },
+        { 
+            "\u{eb3c}",
+            "Find and Replace",
+            run = { 
+                n = "<Cmd>lua require('grug-far').open({ transient = true })<CR>",
+                v = ":<C-u>lua require('grug-far').with_visual_selection({ transient = true })<CR>",
+            },
+        }, 
+    },
+    {
         { "\u{eb56}", "Split Right", run = { n = "<Cmd>vsplit<CR>" } },
         { "\u{eb57}", "Split Down", run = { n = "<Cmd>split<CR>" } },
         { "\u{ea76}", "Close Split", run = { n = "<Cmd>close<CR>" }, show = has_split },
