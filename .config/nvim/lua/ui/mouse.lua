@@ -13,8 +13,15 @@ end
 -- on_key instead of mapping <MouseMove>
 -- a mapping takes the move from the right-click menu, which then closes
 local mouse_move = vim.keycode("<MouseMove>")
+local presses = {
+    [vim.keycode("<LeftMouse>")] = true,
+    [vim.keycode("<MiddleMouse>")] = true,
+    [vim.keycode("<RightMouse>")] = true,
+}
+local last_key = ""
 vim.on_key(function(key)
     if key ~= mouse_move then
+        last_key = key
         return
     end
     local pos = vim.fn.getmousepos()
@@ -22,6 +29,12 @@ vim.on_key(function(key)
         fn(pos)
     end
 end, vim.api.nvim_create_namespace("mouse"))
+
+-- true while a click is being handled, false for a typed command or key
+-- double and shift clicks put a modifier before the button, so check the end
+function M.clicking()
+    return presses[last_key:sub(-3)] == true
+end
 
 -- menu.lua calls this when an item is picked, so its button release doesn't start typing
 local menu_chosen = 0

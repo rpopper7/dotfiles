@@ -67,10 +67,11 @@ local function close(buf)
 end
 
 -- tab clicks run in the split that was current so switch to the one clicked first
+-- bufferline's commands call close too, so only switch for a real click
 local function in_clicked_split(action)
     return function(buf)
         local win = vim.fn.getmousepos().winid
-        if win ~= 0 then
+        if win ~= 0 and require("ui.mouse").clicking() then
             vim.api.nvim_set_current_win(win)
         end
         action(buf)

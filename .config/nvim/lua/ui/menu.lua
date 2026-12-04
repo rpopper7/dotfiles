@@ -20,6 +20,11 @@ local function has_split()
     return #wins.files() > 1
 end
 
+-- Replace in File searches the file on disk, so it needs one
+local function on_disk()
+    return vim.fn.filereadable(vim.api.nvim_buf_get_name(0)) == 1
+end
+
 -- options for the menu, a divider goes between groups
 -- run gives the keys for each mode (n normal, v selection), show controls visibility
 local file_menu = {
@@ -52,9 +57,10 @@ local file_menu = {
             "\u{eb3d}",
             "Replace in File",
             run = {
-                n = "<Cmd>lua require('grug-far').open({ transient = true, prefills = { paths = vim.fn.expand('%') } })<CR>",
-                v = ":<C-u>lua require('grug-far').with_visual_selection({ transient = true, prefills = { paths = vim.fn.expand('%') } })<CR>",
+                n = "<Cmd>lua require('ui.menu').replace_in_file()<CR>",
+                v = ":<C-u>lua require('ui.menu').replace_in_file(true)<CR>",
             },
+            show = on_disk,
         },
         {
             "\u{eb3c}",
@@ -153,6 +159,16 @@ end
 
 function M.close_tab()
     tab_close()
+end
+
+-- grug-far limited to this file, a \ keeps spaces in the name from splitting it
+function M.replace_in_file(visual)
+    local opts = { transient = true, prefills = { paths = (vim.fn.expand("%"):gsub(" ", "\\ ")) } }
+    if visual then
+        require("grug-far").with_visual_selection(opts)
+    else
+        require("grug-far").open(opts)
+    end
 end
 
 return M
