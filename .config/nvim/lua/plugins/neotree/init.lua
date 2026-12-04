@@ -22,7 +22,7 @@ return {
         { "<leader>gs", "<Cmd>Neotree git_status<CR>", desc = "Changed files" },
     },
     opts = {
-        close_if_last_window = false, -- window.lua quits instead, asking to save first
+        close_if_last_window = false, -- quit.lua quits instead, asking to save first
         trash = { command = vim.fn.has("mac") == 1 and { "trash" } or nil },
         event_handlers = {
             {
