@@ -3,7 +3,7 @@ local wins = require("util.wins")
 local M = {}
 
 -- the window whose number area the mouse is over, fold arrows shown there
-local hovered_win = require("ui.mouse").on_hover("statuscolumn", function(pos)
+local hovered_win = require("util.mouse").on_hover("statuscolumn", function(pos)
     local wininfo = pos.winid ~= 0 and vim.fn.getwininfo(pos.winid)[1]
     if wininfo and pos.wincol <= wininfo.textoff then
         return pos.winid

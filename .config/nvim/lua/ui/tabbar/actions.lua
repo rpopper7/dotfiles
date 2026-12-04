@@ -77,7 +77,7 @@ end
 -- a click on a tab runs in the window you were in, so move to the clicked one first; keys skip this
 function M.run_in_clicked_window(action, buf)
     local win = vim.fn.getmousepos().winid
-    if win ~= 0 and require("ui.mouse").clicking() then
+    if win ~= 0 and require("util.mouse").clicking() then
         vim.api.nvim_set_current_win(win)
     end
     action(buf)

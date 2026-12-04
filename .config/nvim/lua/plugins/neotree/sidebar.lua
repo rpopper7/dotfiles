@@ -59,7 +59,7 @@ end
 -- the row under the mouse is highlighted
 local function highlight_hovered_row()
     local ns = vim.api.nvim_create_namespace("neotree_hover")
-    local hovered = require("ui.mouse").on_hover("neotree_hover", function(pos)
+    local hovered = require("util.mouse").on_hover("neotree_hover", function(pos)
         -- below the list getmousepos still gives the last line, so check that line is where the mouse is
         if
             pos.winid ~= 0
@@ -131,7 +131,7 @@ end
 local M = {}
 
 function M.setup()
-    group = vim.api.nvim_create_augroup("neotree_window", {})
+    group = vim.api.nvim_create_augroup("neotree_sidebar", {})
     open_on_startup()
     highlight_open_file()
     highlight_hovered_row()

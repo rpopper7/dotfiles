@@ -96,8 +96,8 @@ local tab_menu = {
     },
 }
 
--- runs before each item so click-to-type in mouse.lua knows the click picked an item
-local MARK_CHOSEN = "<Cmd>lua require('ui.mouse').menu_item_chosen()<CR>"
+-- runs before each item so clicktotype.lua knows the click picked an item
+local MARK_CHOSEN = "<Cmd>lua require('ui.clicktotype').menu_item_chosen()<CR>"
 
 local function keys_for(item, mode)
     for modes, keys in pairs(item.run) do

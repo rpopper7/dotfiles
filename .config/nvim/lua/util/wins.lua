@@ -19,7 +19,7 @@ function M.is_sidebar(win)
     return buf ~= nil and vim.bo[buf].filetype == "neo-tree"
 end
 
--- the width you last dragged the sidebar to, saved by neotree/window.lua
+-- the width you last dragged the sidebar to, saved by neotree/sidebar.lua
 function M.sidebar_width()
     return vim.g.NEOTREE_WIDTH or 40
 end

@@ -1,4 +1,4 @@
-local sidebar_window = require("plugins.neotree.window")
+local sidebar = require("plugins.neotree.sidebar")
 local wins = require("util.wins")
 
 -- the top folder shows just its name, not the whole path
@@ -16,7 +16,7 @@ return {
     branch = "v3.x",
     dependencies = { "nvim-lua/plenary.nvim", "MunifTanjim/nui.nvim", "nvim-tree/nvim-web-devicons" },
     lazy = false, -- neo-tree loads its own parts when needed
-    init = sidebar_window.setup,
+    init = sidebar.setup,
     keys = {
         { "<leader>e", "<Cmd>Neotree toggle<CR>", desc = "File sidebar" },
         { "<leader>gs", "<Cmd>Neotree git_status<CR>", desc = "Changed files" },
@@ -28,7 +28,7 @@ return {
             {
                 event = "neo_tree_window_after_open",
                 handler = function(args)
-                    sidebar_window.on_open(args.winid)
+                    sidebar.on_open(args.winid)
                 end,
             },
         },

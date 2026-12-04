@@ -15,7 +15,7 @@ local tab_info = {} -- per file: label, icon and its color, the button's column 
 local bars = {} -- per window: where the next tab starts, each tab's button column, which sides have hidden tabs
 
 -- the close button under the mouse, an unsaved dot turns into x there
-local hovered_button = require("ui.mouse").on_hover("tabbar", function(pos)
+local hovered_button = require("util.mouse").on_hover("tabbar", function(pos)
     local bar = tab_actions.mouse_on_tabs(pos) and bars[pos.winid]
     for buf, col in pairs(bar and bar.buttons or {}) do
         if pos.wincol - 1 == col or pos.wincol - 1 == col + 1 then -- the button or the space after it
