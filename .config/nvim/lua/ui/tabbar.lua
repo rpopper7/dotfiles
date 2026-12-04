@@ -10,33 +10,33 @@ function M.mouse_on_tabs(pos)
     return pos.winid ~= 0 and pos.winrow == 1 and vim.wo[pos.winid].winbar == TABS
 end
 
-local function colors()
+local function palette()
     return require("catppuccin.palettes").get_palette()
 end
 
 -- lines around the tabs are the colour of the sidebar's edge
-local function separator()
+local function separator_color()
     return vim.api.nvim_get_hl(0, { name = "WinSeparator", link = false }).fg
 end
 
 -- the line between tabs, with the bottom line under it
 -- iTerm2 draws the underline a little above the row's bottom, so the line pokes just below it
 local function border_hl()
-    return { fg = separator(), underline = true, sp = separator() }
+    return { fg = separator_color(), underline = true, sp = separator_color() }
 end
 
 local Border = { provider = "│", hl = border_hl }
 
 -- filled in as the tabs are drawn, columns from 0
-local info = {} -- per file: label, icon, icon color, and how wide its tab is
-local layout = {} -- per window: next free column, and where each tab's button is, for hovering
+local tab_info = {} -- per file: label, icon, icon color, and how wide its tab is
+local positions = {} -- per window: next free column, and where each tab's button is, for hovering
 local overflow = {} -- per window: are tabs hidden to the left or right
 
 -- the close button under the mouse, an unsaved dot turns into x there
 local hovered_button = require("ui.mouse").on_hover("tabbar", function(pos)
-    local here = pos.winrow == 1 and layout[pos.winid]
-    if here and M.mouse_on_tabs(pos) then
-        for buf, col in pairs(here.buttons) do
+    local positions_here = pos.winrow == 1 and positions[pos.winid]
+    if positions_here and M.mouse_on_tabs(pos) then
+        for buf, col in pairs(positions_here.buttons) do
             if pos.wincol - 1 == col or pos.wincol - 1 == col + 1 then -- the button or the space after it
                 return pos.winid, buf
             end
@@ -47,7 +47,7 @@ end, function(win)
 end)
 
 -- clicks: left opens, middle closes, right opens tab menu (menu.lua)
-local actions = {
+local click_actions = {
     l = vim.api.nvim_set_current_buf,
     m = closetab.close,
     r = function(buf)
@@ -73,7 +73,7 @@ local Name = {
         return self.label .. " "
     end,
     hl = function(self)
-        return vim.bo[self.bufnr].modified and { fg = colors().yellow } or {}
+        return vim.bo[self.bufnr].modified and { fg = palette().yellow } or {}
     end,
 }
 
@@ -89,7 +89,7 @@ local Button = {
         return self.dot and "●  " or "\u{f0156}  "
     end,
     hl = function(self)
-        return self.dot and { fg = colors().peach } or {}
+        return self.dot and { fg = palette().peach } or {}
     end,
     on_click = {
         minwid = function(self)
@@ -109,24 +109,24 @@ local Tab = {
         local win = vim.api.nvim_get_current_win()
         self.shown = self.bufnr == vim.api.nvim_get_current_buf()
         self.selected = self.shown and tonumber(vim.g.actual_curwin) == win
-        local file = info[self.bufnr]
-        self.label, self.icon, self.icon_color = file.label, file.icon, file.icon_color
+        local tab = tab_info[self.bufnr]
+        self.label, self.icon, self.icon_color = tab.label, tab.icon, tab.icon_color
         -- note where the button lands
-        local here = layout[win]
-        here.buttons[self.bufnr] = here.col + file.button
-        here.col = here.col + file.width
+        local positions_here = positions[win]
+        positions_here.buttons[self.bufnr] = positions_here.next_col + tab.button
+        positions_here.next_col = positions_here.next_col + tab.width
     end,
     -- selected: bright and bold; other split's file: dimmer; both clear with no line under, open to the file
     -- the rest gray, with the bottom line; the preview tab (previewtab.lua) in italic
     hl = function(self)
-        local C = colors()
+        local C = palette()
         local hl
         if self.selected then
             hl = { fg = C.text, bold = true }
         elseif self.shown then
             hl = { fg = C.overlay2 }
         else
-            hl = { fg = C.overlay1, bg = C.surface0, underline = true, sp = separator() }
+            hl = { fg = C.overlay1, bg = C.surface0, underline = true, sp = separator_color() }
         end
         hl.italic = vim.b[self.bufnr].preview == true
         return hl
@@ -136,8 +136,8 @@ local Tab = {
             return self.bufnr
         end,
         callback = function(_, buf, _, button)
-            if actions[button] then
-                closetab.in_clicked_split(actions[button])(buf)
+            if click_actions[button] then
+                closetab.in_clicked_split(click_actions[button])(buf)
             end
         end,
         name = "tabbar_click",
@@ -178,7 +178,7 @@ local function describe(bufs)
         local icon, color = require("nvim-web-devicons").get_icon_color(name, nil, { default = true })
         -- padding, icon and space, name and space; then button and its spaces, border
         local button = 2 + vim.api.nvim_strwidth(icon) + 1 + vim.api.nvim_strwidth(label) + 1
-        info[buf] = { label = label, icon = icon, icon_color = color, button = button, width = button + 3 + 1 }
+        tab_info[buf] = { label = label, icon = icon, icon_color = color, button = button, width = button + 3 + 1 }
     end
 end
 
@@ -190,7 +190,7 @@ local function arrow(side, icon)
             return overflow[vim.api.nvim_get_current_win()][side] and " " .. icon .. " " or ""
         end,
         hl = function()
-            return { fg = colors().overlay2, underline = true, sp = separator() }
+            return { fg = palette().overlay2, underline = true, sp = separator_color() }
         end,
     }
 end
@@ -199,13 +199,13 @@ end
 -- pick_child draws the left arrow, the tabs that fit, then the right arrow
 local Tabs = {
     init = function(self)
-        local win, buf_here = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
+        local win, shown_buf = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
         local bufs = files()
         describe(bufs)
-        local current = 1
+        local shown_index = 1
         for i, buf in ipairs(bufs) do
-            if buf == buf_here then
-                current = i
+            if buf == shown_buf then
+                shown_index = i
             end
             local child = self[i + 2]
             if not (child and child.bufnr == buf) then
@@ -218,29 +218,30 @@ local Tabs = {
         end
 
         -- fit as many tabs as there's room for, growing out from this split's file so it stays in view
-        local room = vim.api.nvim_win_get_width(win) - 2 * ARROW_WIDTH
-        local from, to, used = current, current, bufs[current] and info[bufs[current]].width or 0
+        local max_width = vim.api.nvim_win_get_width(win) - 2 * ARROW_WIDTH
+        local first, last, used_width =
+            shown_index, shown_index, bufs[shown_index] and tab_info[bufs[shown_index]].width or 0
         local grew = #bufs > 0
         while grew do
             grew = false
-            if to < #bufs and used + info[bufs[to + 1]].width <= room then
-                to, used, grew = to + 1, used + info[bufs[to + 1]].width, true
+            if last < #bufs and used_width + tab_info[bufs[last + 1]].width <= max_width then
+                last, used_width, grew = last + 1, used_width + tab_info[bufs[last + 1]].width, true
             end
-            if from > 1 and used + info[bufs[from - 1]].width <= room then
-                from, used, grew = from - 1, used + info[bufs[from - 1]].width, true
+            if first > 1 and used_width + tab_info[bufs[first - 1]].width <= max_width then
+                first, used_width, grew = first - 1, used_width + tab_info[bufs[first - 1]].width, true
             end
         end
         if #bufs == 0 then
-            from, to = 1, 0
+            first, last = 1, 0
         end
 
         self.pick_child = { 1 }
-        for i = from, to do
+        for i = first, last do
             table.insert(self.pick_child, i + 2)
         end
         table.insert(self.pick_child, 2)
-        overflow[win] = { left = from > 1, right = to < #bufs }
-        layout[win] = { col = from > 1 and ARROW_WIDTH or 0, buttons = {} }
+        overflow[win] = { left = first > 1, right = last < #bufs }
+        positions[win] = { next_col = first > 1 and ARROW_WIDTH or 0, buttons = {} }
     end,
     arrow("left", "\u{f104}"),
     arrow("right", "\u{f105}"),
@@ -252,8 +253,8 @@ function M.cycle(step)
     if #bufs == 0 or not wins.is_file() then
         return
     end
-    local i = vim.fn.index(bufs, vim.api.nvim_get_current_buf()) -- from 0, -1 if not a tab (the empty page)
-    vim.api.nvim_set_current_buf(bufs[i < 0 and 1 or (i + step) % #bufs + 1])
+    local index = vim.fn.index(bufs, vim.api.nvim_get_current_buf()) -- from 0, -1 if not a tab (the empty page)
+    vim.api.nvim_set_current_buf(bufs[index < 0 and 1 or (index + step) % #bufs + 1])
 end
 
 vim.keymap.set("n", "<S-h>", function()
@@ -287,12 +288,12 @@ end
 
 -- wheel, its normal scroll (left/right swapped by macOS natural scrolling), which way to move through the tabs
 for _, map in ipairs({
-    { "<ScrollWheelUp>", "<ScrollWheelUp>", -1 },
-    { "<ScrollWheelDown>", "<ScrollWheelDown>", 1 },
-    { "<ScrollWheelLeft>", "<ScrollWheelRight>", 1 },
-    { "<ScrollWheelRight>", "<ScrollWheelLeft>", -1 },
+    { wheel = "<ScrollWheelUp>", scroll = "<ScrollWheelUp>", step = -1 },
+    { wheel = "<ScrollWheelDown>", scroll = "<ScrollWheelDown>", step = 1 },
+    { wheel = "<ScrollWheelLeft>", scroll = "<ScrollWheelRight>", step = 1 },
+    { wheel = "<ScrollWheelRight>", scroll = "<ScrollWheelLeft>", step = -1 },
 }) do
-    vim.keymap.set({ "n", "i", "v" }, map[1], scroll_tabs(map[2], map[3]), { expr = true })
+    vim.keymap.set({ "n", "i", "v" }, map.wheel, scroll_tabs(map.scroll, map.step), { expr = true })
 end
 
 local group = vim.api.nvim_create_augroup("tabbar", {})

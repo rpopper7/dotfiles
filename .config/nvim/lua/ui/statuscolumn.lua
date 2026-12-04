@@ -4,8 +4,8 @@ local M = {}
 
 -- the window whose number area the mouse is over, fold arrows shown there
 local hovered_win = require("ui.mouse").on_hover("statuscolumn", function(pos)
-    local info = pos.winid ~= 0 and vim.fn.getwininfo(pos.winid)[1]
-    if info and pos.wincol <= info.textoff then
+    local wininfo = pos.winid ~= 0 and vim.fn.getwininfo(pos.winid)[1]
+    if wininfo and pos.wincol <= wininfo.textoff then
         return pos.winid
     end
 end, function(win)
@@ -50,9 +50,9 @@ function M.draw()
     local arrow = vim.api.nvim_win_call(win, function()
         return fold_arrow(vim.v.lnum, win == hovered_win())
     end)
-    local git = in_diff and " " or git_bar(buf, vim.v.lnum)
-    local fold = "%#FoldColumn#%@v:lua.require'ui.statuscolumn'.click_fold@" .. arrow .. "%T%* " -- clickable, then a space before the text
-    return "%l" .. git .. fold
+    local git_cell = in_diff and " " or git_bar(buf, vim.v.lnum)
+    local fold_cell = "%#FoldColumn#%@v:lua.require'ui.statuscolumn'.click_fold@" .. arrow .. "%T%* " -- clickable, then a space before the text
+    return "%l" .. git_cell .. fold_cell
 end
 
 function M.click_fold(_, _, button) -- left-click an arrow to close or open the fold

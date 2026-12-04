@@ -3,14 +3,14 @@ local M = {}
 
 function M.close(buf)
     buf = (buf == nil or buf == 0) and vim.api.nvim_get_current_buf() or buf
-    local remove = require("mini.bufremove")
+    local bufremove = require("mini.bufremove")
     local win = vim.api.nvim_get_current_win()
     local shown_elsewhere = #vim.fn.win_findbuf(buf) > (vim.api.nvim_win_get_buf(win) == buf and 1 or 0)
     if vim.api.nvim_win_get_buf(win) == buf and shown_elsewhere then
-        remove.unshow_in_window(win) -- still open in another split: only leave this one
+        bufremove.unshow_in_window(win) -- still open in another split: only leave this one
         return
     elseif not vim.bo[buf].modified then
-        remove.delete(buf)
+        bufremove.delete(buf)
         return
     end
     -- unsaved: show the file first, so Cancel leaves you on it, like VS Code
@@ -19,9 +19,9 @@ function M.close(buf)
     end
 
     require("ui.confirm").ask_unsaved({ buf }, function()
-        remove.delete(buf)
+        bufremove.delete(buf)
     end, function()
-        remove.delete(buf, true)
+        bufremove.delete(buf, true)
     end)
 end
 

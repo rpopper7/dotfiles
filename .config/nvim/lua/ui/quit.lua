@@ -31,11 +31,11 @@ vim.api.nvim_create_autocmd("QuitPre", {
 vim.api.nvim_create_autocmd("WinClosed", {
     group = group,
     callback = function(args)
-        local closing = tonumber(args.match)
-        if not closing or wins.is_popup(closing) then
+        local closing_win = tonumber(args.match)
+        if not closing_win or wins.is_popup(closing_win) then
             return
         end
-        local others = wins.others(closing)
+        local others = wins.others(closing_win)
         if #others ~= 1 or not wins.is_sidebar(others[1]) then
             return
         end

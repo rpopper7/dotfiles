@@ -1,8 +1,8 @@
-local window = require("plugins.neotree.window")
+local sidebar_window = require("plugins.neotree.window")
 local wins = require("util.wins")
 
 -- the top folder shows just its name, not the whole path
-local function name(config, node, state)
+local function root_name_component(config, node, state)
     local result = require("neo-tree.sources.common.components").name(config, node, state)
     if node:get_depth() == 1 then
         result.text = vim.fn.fnamemodify(node.path, ":t")
@@ -16,7 +16,7 @@ return {
     branch = "v3.x",
     dependencies = { "nvim-lua/plenary.nvim", "MunifTanjim/nui.nvim", "nvim-tree/nvim-web-devicons" },
     lazy = false, -- neo-tree loads its own parts when needed
-    init = window.setup,
+    init = sidebar_window.setup,
     keys = {
         { "<leader>e", "<Cmd>Neotree toggle<CR>", desc = "File sidebar" },
         { "<leader>gs", "<Cmd>Neotree git_status<CR>", desc = "Changed files" },
@@ -28,7 +28,7 @@ return {
             {
                 event = "neo_tree_window_after_open",
                 handler = function(args)
-                    window.on_open(args.winid)
+                    sidebar_window.on_open(args.winid)
                 end,
             },
         },
@@ -75,7 +75,7 @@ return {
             },
         },
         git_status = {
-            components = { name = name },
+            components = { name = root_name_component },
             commands = {
                 -- opening a file from the Git tab also opens its diff (codediff.lua)
                 open = function(state)
@@ -86,9 +86,9 @@ return {
                 end,
             },
         },
-        buffers = { components = { name = name } },
+        buffers = { components = { name = root_name_component } },
         filesystem = {
-            components = { name = name },
+            components = { name = root_name_component },
             commands = {
                 -- in a diff tab (from the Git tab), close it and open the file in the main tab instead
                 open = function(state)

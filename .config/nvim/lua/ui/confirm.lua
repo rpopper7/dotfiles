@@ -8,11 +8,11 @@ local function set_highlights()
     local function hex(color)
         return string.format("#%06x", color or 0)
     end
-    local button = vim.api.nvim_get_hl(0, { name = "PmenuSel", link = false })
-    local text = vim.api.nvim_get_hl(0, { name = "NormalFloat", link = false }).fg or 0xffffff
-    local brighter = blend(hex(text), hex(button.bg), 0.08)
+    local button_hl = vim.api.nvim_get_hl(0, { name = "PmenuSel", link = false })
+    local text_color = vim.api.nvim_get_hl(0, { name = "NormalFloat", link = false }).fg or 0xffffff
+    local brighter = blend(hex(text_color), hex(button_hl.bg), 0.08)
     vim.api.nvim_set_hl(0, "ConfirmButton", { link = "PmenuSel" })
-    vim.api.nvim_set_hl(0, "ConfirmDefault", vim.tbl_extend("force", button, { bg = brighter }))
+    vim.api.nvim_set_hl(0, "ConfirmDefault", vim.tbl_extend("force", button_hl, { bg = brighter }))
     vim.api.nvim_set_hl(0, "ConfirmHiddenCursor", { blend = 100, nocombine = true })
 end
 
@@ -31,13 +31,15 @@ function M.ask(question, buttons)
 
     -- each button is a full width row with its label centered, a blank row after each
     local lines, spans = { "", text, "" }, {}
-    local inner = width - 4
-    for _, b in ipairs(buttons) do
-        local left = math.floor((inner - #b.label) / 2)
-        local label = string.rep(" ", left) .. b.label .. string.rep(" ", inner - left - #b.label)
+    local button_width = width - 4
+    for _, button in ipairs(buttons) do
+        local left_pad = math.floor((button_width - #button.label) / 2)
+        local label = string.rep(" ", left_pad)
+            .. button.label
+            .. string.rep(" ", button_width - left_pad - #button.label)
         table.insert(lines, "  " .. label)
-        table.insert(spans, { row = #lines, button = b })
-        local hl = b.default and "ConfirmDefault" or "ConfirmButton"
+        table.insert(spans, { row = #lines, button = button })
+        local hl = button.default and "ConfirmDefault" or "ConfirmButton"
         table.insert(marks, { row = #lines - 1, from = 2, to = 2 + #label, hl = hl })
         table.insert(lines, "")
     end
@@ -47,8 +49,8 @@ function M.ask(question, buttons)
     vim.bo[buf].modifiable = false
     vim.bo[buf].bufhidden = "wipe"
     local ns = vim.api.nvim_create_namespace("confirm")
-    for _, m in ipairs(marks) do
-        vim.api.nvim_buf_set_extmark(buf, ns, m.row, m.from, { end_col = m.to, hl_group = m.hl })
+    for _, mark in ipairs(marks) do
+        vim.api.nvim_buf_set_extmark(buf, ns, mark.row, mark.from, { end_col = mark.to, hl_group = mark.hl })
     end
 
     local win = vim.api.nvim_open_win(buf, true, {
@@ -87,13 +89,13 @@ function M.ask(question, buttons)
         vim.keymap.set("n", lhs, fn, { buffer = buf, nowait = true })
     end
 
-    for _, b in ipairs(buttons) do
-        map(b.key, function()
-            finish(b)
+    for _, button in ipairs(buttons) do
+        map(button.key, function()
+            finish(button)
         end)
-        if b.default then
+        if button.default then
             map("<CR>", function()
-                finish(b)
+                finish(button)
             end)
         end
     end
@@ -108,9 +110,9 @@ function M.ask(question, buttons)
         if pos.winid ~= win then
             return
         end
-        for _, s in ipairs(spans) do
-            if pos.line == s.row and pos.column > 2 and pos.column <= 2 + inner then
-                return finish(s.button)
+        for _, span in ipairs(spans) do
+            if pos.line == span.row and pos.column > 2 and pos.column <= 2 + button_width then
+                return finish(span.button)
             end
         end
     end)
