@@ -11,14 +11,23 @@ function M.tabs()
     if not draw then
         return ""
     end
-    local tabs, blank = draw(), require("bufferline.offset").get().left
+    -- the blank is bufferline internals, if an update moves it the tabs just keep the blank
+    local ok, offset = pcall(function()
+        return require("bufferline.offset").get().left
+    end)
+    local tabs, blank = draw(), ok and type(offset) == "string" and offset or ""
     return vim.startswith(tabs, blank) and tabs:sub(#blank + 1) or tabs
 end
 
 -- while a bar is drawn its split counts as the current one so each bar would show its own file as selected
 -- instead selected only shows the split you're in, visible to others, other files gray
 function M.style_per_split()
-    local Buffer = require("bufferline.models").Buffer
+    -- bufferline internals, if an update moves them the tabs keep bufferline's own styling
+    local ok, models = pcall(require, "bufferline.models")
+    if not ok or not models.Buffer then
+        return
+    end
+    local Buffer = models.Buffer
     function Buffer:current()
         local in_this_split = vim.g.actual_curwin == nil or tonumber(vim.g.actual_curwin) == vim.api.nvim_get_current_win()
         return in_this_split and self.id == vim.api.nvim_get_current_buf()

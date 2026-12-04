@@ -39,8 +39,9 @@ return {
     },
     config = function(_, opts)
         require("lualine").setup(opts)
-        vim.api.nvim_create_autocmd("CmdlineEnter", { -- : and / show the right mode right away, not after lualine's timer
-            group = vim.api.nvim_create_augroup("lualine_cmdline", {}),
+        -- : / and right-click show the right mode right away, not after lualine's timer
+        vim.api.nvim_create_autocmd({ "CmdlineEnter", "MenuPopup" }, {
+            group = vim.api.nvim_create_augroup("lualine_refresh", {}),
             callback = function()
                 require("lualine").refresh({ place = { "statusline" }, force = true })
                 vim.cmd.redrawstatus()

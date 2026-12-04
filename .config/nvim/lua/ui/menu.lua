@@ -136,8 +136,6 @@ vim.api.nvim_create_autocmd("MenuPopup", {
             vim.cmd("silent! aunmenu PopUp") -- tabs have their own menu, empty one doesn't show
             return
         end
-        require("lualine").refresh({ place = { "statusline" }, force = true }) -- lualine updates on a timer so draw it now
-        vim.cmd.redrawstatus()
         if wins.is_sidebar() then
             build(sidebar_menu, args.match, true) -- remap so the keys run neo-tree's actions
         else
