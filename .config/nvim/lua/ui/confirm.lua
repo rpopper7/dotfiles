@@ -2,22 +2,17 @@
 -- pick with a click or the button's key, Esc or clicking outside cancels
 local M = {}
 
--- color moved amount of the way toward another color
-local function mix(color, toward, amount)
-    local out = 0
-    for shift = 16, 0, -8 do
-        local a, b = bit.band(bit.rshift(color, shift), 255), bit.band(bit.rshift(toward, shift), 255)
-        out = out + bit.lshift(math.floor(a + (b - a) * amount + 0.5), shift)
-    end
-    return out
-end
-
 -- buttons share one color, the default one is a little brighter
 local function set_highlights()
+    local blend = require("catppuccin.utils.colors").blend
+    local function hex(color)
+        return string.format("#%06x", color or 0)
+    end
     local button = vim.api.nvim_get_hl(0, { name = "PmenuSel", link = false })
     local text = vim.api.nvim_get_hl(0, { name = "NormalFloat", link = false }).fg or 0xffffff
+    local brighter = blend(hex(text), hex(button.bg), 0.08)
     vim.api.nvim_set_hl(0, "ConfirmButton", { link = "PmenuSel" })
-    vim.api.nvim_set_hl(0, "ConfirmDefault", vim.tbl_extend("force", button, { bg = mix(button.bg or 0, text, 0.08) }))
+    vim.api.nvim_set_hl(0, "ConfirmDefault", vim.tbl_extend("force", button, { bg = brighter }))
     vim.api.nvim_set_hl(0, "ConfirmHiddenCursor", { blend = 100, nocombine = true })
 end
 
@@ -128,6 +123,33 @@ function M.ask(question, buttons)
             vim.schedule(finish)
         end,
     })
+end
+
+-- Save, Don't Save or Cancel for unsaved files; Save only shows if they all have names to save to
+function M.ask_unsaved(bufs, saved, discard)
+    local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(bufs[1]), ":t")
+    local question = #bufs > 1 and { { #bufs .. " files", "Title" }, { " have unsaved changes" } }
+        or { { name ~= "" and name or "This file", "Title" }, { " has unsaved changes" } }
+    local buttons = {
+        { label = "Don't Save", key = "d", run = discard },
+        { label = "Cancel", key = "c" },
+    }
+    local function save()
+        for _, buf in ipairs(bufs) do
+            local ok, err = pcall(vim.api.nvim_buf_call, buf, vim.cmd.write)
+            if not ok then
+                return vim.notify(err, vim.log.levels.ERROR)
+            end
+        end
+        saved()
+    end
+    local all_named = vim.iter(bufs):all(function(buf)
+        return vim.api.nvim_buf_get_name(buf) ~= ""
+    end)
+    if all_named then
+        table.insert(buttons, 1, { label = "Save", key = "s", default = true, run = save })
+    end
+    M.ask(question, buttons)
 end
 
 return M

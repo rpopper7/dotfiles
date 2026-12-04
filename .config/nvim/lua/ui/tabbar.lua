@@ -24,7 +24,20 @@ local Border = { provider = "│", hl = border_hl }
 local info = {} -- per file: label, icon, icon color, and how wide its tab is
 local layout = {} -- per window: next free column, and where each tab's button is, for hovering
 local overflow = {} -- per window: are tabs hidden to the left or right
-local hover = {} -- the button under the mouse: { win, buf }
+
+-- the close button under the mouse, an unsaved dot turns into x there
+local hovered_button = require("ui.mouse").on_hover("tabbar", function(pos)
+    local here = pos.winrow == 1 and layout[pos.winid]
+    if here and require("ui.filetabs").mouse_on_tabs(pos) then
+        for buf, col in pairs(here.buttons) do
+            if pos.wincol - 1 == col or pos.wincol - 1 == col + 1 then -- the button or the space after it
+                return pos.winid, buf
+            end
+        end
+    end
+end, function(win)
+    vim.api.nvim__redraw({ win = win, winbar = true })
+end)
 
 -- clicks: left opens, middle closes, right opens tab menu (menu.lua)
 local actions = {
@@ -61,7 +74,8 @@ local Name = {
 -- clicking either closes, asking first if unsaved
 local Button = {
     init = function(self)
-        local hovered = hover.win == vim.api.nvim_get_current_win() and hover.buf == self.bufnr
+        local win, buf = hovered_button()
+        local hovered = win == vim.api.nvim_get_current_win() and buf == self.bufnr
         self.dot = vim.bo[self.bufnr].modified and not hovered
     end,
     provider = function(self)
@@ -224,28 +238,6 @@ local Tabs = {
     arrow("left", "\u{f104}"),
     arrow("right", "\u{f105}"),
 }
-
--- redraw the tabs when the mouse moves onto or off a button
-require("ui.mouse").on_move("tabbar", function(pos)
-    local win, buf
-    local here = pos.winrow == 1 and layout[pos.winid]
-    if here and require("ui.filetabs").mouse_on_tabs(pos) then
-        for b, col in pairs(here.buttons) do
-            if pos.wincol - 1 == col or pos.wincol - 1 == col + 1 then -- the button or the space after it
-                win, buf = pos.winid, b
-            end
-        end
-    end
-    if win ~= hover.win or buf ~= hover.buf then
-        local old = hover.win
-        hover.win, hover.buf = win, buf
-        for _, w in pairs({ old, win }) do
-            if vim.api.nvim_win_is_valid(w) then
-                vim.api.nvim__redraw({ win = w, winbar = true })
-            end
-        end
-    end
-end)
 
 -- the next or previous tab's file, in tab order, wrapping around; step is 1 or -1
 function M.cycle(step)

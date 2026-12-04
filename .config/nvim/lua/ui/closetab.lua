@@ -18,33 +18,11 @@ function M.close(buf)
         vim.api.nvim_win_set_buf(win, buf)
     end
 
-    local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":t")
-    local buttons = {
-        {
-            label = "Don't Save",
-            key = "d",
-            run = function()
-                remove.delete(buf, true)
-            end,
-        },
-        { label = "Cancel", key = "c" },
-    }
-    if name ~= "" then -- a file with no name has nowhere to save to
-        table.insert(buttons, 1, {
-            label = "Save",
-            key = "s",
-            default = true,
-            run = function()
-                local ok, err = pcall(vim.api.nvim_buf_call, buf, vim.cmd.write)
-                if ok then
-                    remove.delete(buf)
-                else
-                    vim.notify(err, vim.log.levels.ERROR)
-                end
-            end,
-        })
-    end
-    require("ui.confirm").ask({ { name ~= "" and name or "This file", "Title" }, { " has unsaved changes" } }, buttons)
+    require("ui.confirm").ask_unsaved({ buf }, function()
+        remove.delete(buf)
+    end, function()
+        remove.delete(buf, true)
+    end)
 end
 
 -- tab clicks run in the split that was current so switch to the one clicked first

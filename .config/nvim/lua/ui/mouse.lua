@@ -10,6 +10,28 @@ function M.on_move(name, fn)
     watchers[name] = fn
 end
 
+-- find(pos) gives the window and item under the mouse; redraw(win) runs for the windows it leaves and enters
+-- returns a function that gives the hovered window and item
+function M.on_hover(name, find, redraw)
+    local hovered_win, hovered_item
+    M.on_move(name, function(pos)
+        local win, item = find(pos)
+        if win == hovered_win and item == hovered_item then
+            return
+        end
+        local left = hovered_win
+        hovered_win, hovered_item = win, item
+        for _, w in pairs({ left, win }) do
+            if vim.api.nvim_win_is_valid(w) then
+                redraw(w)
+            end
+        end
+    end)
+    return function()
+        return hovered_win, hovered_item
+    end
+end
+
 -- on_key instead of mapping <MouseMove>
 -- a mapping takes the move from the right-click menu, which then closes
 local mouse_move = vim.keycode("<MouseMove>")

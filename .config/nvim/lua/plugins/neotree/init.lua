@@ -33,7 +33,6 @@ return {
             },
         },
         window = {
-            width = 40,
             mappings = { -- one click opens a folder or file
                 ["<LeftRelease>"] = function(state)
                     local pos = vim.fn.getmousepos()

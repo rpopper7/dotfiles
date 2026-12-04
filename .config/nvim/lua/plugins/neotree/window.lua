@@ -1,6 +1,11 @@
 local wins = require("util.wins")
 local group -- made in M.setup, so a reload replaces the autocmds instead of adding more
 
+-- the width you last dragged the sidebar to, saved by remember_width
+local function sidebar_width()
+    return vim.g.NEOTREE_WIDTH or 40
+end
+
 -- open the sidebar when nvim starts on a folder, or a file in a Git repo
 -- during VimEnter, so it's on the first screen instead of a moment later
 local function open_on_startup()
@@ -29,9 +34,7 @@ local function quit_from_sidebar()
             if not wins.is_sidebar() then
                 return
             end
-            local others = vim.tbl_filter(function(win)
-                return win ~= vim.api.nvim_get_current_win() and vim.api.nvim_win_get_config(win).relative == ""
-            end, vim.api.nvim_tabpage_list_wins(0))
+            local others = wins.others(vim.api.nvim_get_current_win())
             for _, win in ipairs(others) do
                 if not wins.is_empty_page(vim.api.nvim_win_get_buf(win)) then
                     return
@@ -57,12 +60,10 @@ local function quit_with_last_file()
         group = group,
         callback = function(args)
             local closing = tonumber(args.match)
-            if not closing or vim.api.nvim_win_get_config(closing).relative ~= "" then
-                return -- a popup closing
+            if not closing or wins.is_popup(closing) then
+                return
             end
-            local others = vim.tbl_filter(function(win)
-                return win ~= closing and vim.api.nvim_win_get_config(win).relative == ""
-            end, vim.api.nvim_tabpage_list_wins(0))
+            local others = wins.others(closing)
             if #others ~= 1 or not wins.is_sidebar(others[1]) then
                 return
             end
@@ -81,34 +82,11 @@ local function quit_with_last_file()
                 end
                 -- bring the file back beside the sidebar, then ask
                 vim.cmd("rightbelow vsplit")
-                vim.api.nvim_win_set_width(sidebar, vim.g.NEOTREE_WIDTH or 40)
+                vim.api.nvim_win_set_width(sidebar, sidebar_width())
                 vim.api.nvim_set_current_buf(unsaved[1])
-                local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(unsaved[1]), ":t")
-                local question = #unsaved > 1 and { { #unsaved .. " files", "Title" }, { " have unsaved changes" } }
-                    or { { name ~= "" and name or "This file", "Title" }, { " has unsaved changes" } }
-                require("ui.confirm").ask(question, {
-                    {
-                        label = "Save",
-                        key = "s",
-                        default = true,
-                        run = function()
-                            local ok, err = pcall(vim.cmd.wall)
-                            if ok then
-                                vim.cmd.qall()
-                            else
-                                vim.notify(err, vim.log.levels.ERROR)
-                            end
-                        end,
-                    },
-                    {
-                        label = "Don't Save",
-                        key = "d",
-                        run = function()
-                            vim.cmd("qall!")
-                        end,
-                    },
-                    { label = "Cancel", key = "c" }, -- the file stays open
-                })
+                require("ui.confirm").ask_unsaved(unsaved, vim.cmd.qall, function()
+                    vim.cmd("qall!")
+                end)
             end)
         end,
     })
@@ -152,9 +130,24 @@ end
 -- the row under the mouse is highlighted
 local function highlight_hovered_row()
     local ns = vim.api.nvim_create_namespace("neotree_hover")
-    local hovered_win, hovered_row
+    local hovered = require("ui.mouse").on_hover("neotree_hover", function(pos)
+        -- below the list getmousepos still gives the last line, so check that line is where the mouse is
+        if
+            pos.winid ~= 0
+            and wins.is_sidebar(pos.winid)
+            and pos.line > 0
+            and vim.fn.screenpos(pos.winid, pos.line, 1).row == pos.screenrow
+        then
+            return pos.winid, pos.line
+        end
+    end, function(win)
+        vim.api.nvim__redraw({ win = win, valid = false })
+    end)
+    local hovered_row
     vim.api.nvim_set_decoration_provider(ns, {
         on_win = function(_, win)
+            local hovered_win, row = hovered()
+            hovered_row = row
             return win == hovered_win
         end,
         on_line = function(_, _, buf, row)
@@ -165,24 +158,6 @@ local function highlight_hovered_row()
             end
         end,
     })
-    require("ui.mouse").on_move("neotree_hover", function(pos)
-        -- below the list getmousepos still gives the last line, so check that line is where the mouse is
-        local on_item = pos.winid ~= 0
-            and wins.is_sidebar(pos.winid)
-            and pos.line > 0
-            and vim.fn.screenpos(pos.winid, pos.line, 1).row == pos.screenrow
-        local win = on_item and pos.winid or nil
-        local row = on_item and pos.line or nil
-        if win ~= hovered_win or row ~= hovered_row then
-            local old = hovered_win
-            hovered_win, hovered_row = win, row
-            for _, w in pairs({ old, win }) do
-                if vim.api.nvim_win_is_valid(w) then
-                    vim.api.nvim__redraw({ win = w, valid = false })
-                end
-            end
-        end
-    end)
 end
 
 -- only show where you are while you're in the sidebar: the cursor row
@@ -241,7 +216,7 @@ function M.on_open(win)
     -- ignore options.lua's scroll margins: scroll the list normally, don't slide sideways on long names
     vim.wo[win].scrolloff = 0
     vim.wo[win].sidescrolloff = 0
-    vim.api.nvim_win_set_width(win, vim.g.NEOTREE_WIDTH or 40) -- saved by remember_width
+    vim.api.nvim_win_set_width(win, sidebar_width())
     -- WinEnter came before the window was the sidebar, so style it now
     sidebar_focused(win, win == vim.api.nvim_get_current_win())
 end
