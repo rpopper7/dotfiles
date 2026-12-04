@@ -1,7 +1,16 @@
 -- left of the text: line number, Git bar, then fold arrows that show while the mouse is over this area
 local wins = require("util.wins")
+local M = {}
 
-local hovered_win -- window whose number area the mouse is over
+-- the window whose number area the mouse is over, fold arrows shown there
+local hovered_win = require("ui.mouse").on_hover("statuscolumn", function(pos)
+    local wininfo = pos.winid ~= 0 and vim.fn.getwininfo(pos.winid)[1]
+    if wininfo and pos.wincol <= wininfo.textoff then
+        return pos.winid
+    end
+end, function(win)
+    vim.api.nvim__redraw({ win = win, statuscolumn = true })
+end)
 
 local function git_bar(buf, lnum) -- 1 cell wide
     if not package.loaded.gitsigns then
@@ -28,7 +37,7 @@ local function fold_arrow(lnum, hovered)
     return " "
 end
 
-function _G.StatusColumn()
+function M.draw()
     local win = vim.g.statusline_winid
     local buf = vim.api.nvim_win_get_buf(win)
     local in_diff = wins.is_diff_tab(vim.api.nvim_win_get_tabpage(win)) -- diff tabs: both sides get numbers, no Git bar
@@ -39,14 +48,14 @@ function _G.StatusColumn()
         return "" -- blank until you type in it
     end
     local arrow = vim.api.nvim_win_call(win, function()
-        return fold_arrow(vim.v.lnum, win == hovered_win)
+        return fold_arrow(vim.v.lnum, win == hovered_win())
     end)
-    local git = in_diff and " " or git_bar(buf, vim.v.lnum)
-    local fold = "%#FoldColumn#%@v:lua.FoldArrowClick@" .. arrow .. "%T%* " -- clickable, then a space before the text
-    return "%l" .. git .. fold
+    local git_cell = in_diff and " " or git_bar(buf, vim.v.lnum)
+    local fold_cell = "%#FoldColumn#%@v:lua.require'ui.statuscolumn'.click_fold@" .. arrow .. "%T%* " -- clickable, then a space before the text
+    return "%l" .. git_cell .. fold_cell
 end
 
-function _G.FoldArrowClick(_, _, button) -- left-click an arrow to close or open the fold
+function M.click_fold(_, _, button) -- left-click an arrow to close or open the fold
     if button ~= "l" then
         return
     end
@@ -60,22 +69,6 @@ function _G.FoldArrowClick(_, _, button) -- left-click an arrow to close or open
     end)
 end
 
-vim.o.statuscolumn = "%!v:lua.StatusColumn()"
+vim.o.statuscolumn = "%!v:lua.require'ui.statuscolumn'.draw()"
 
-local function redraw(win) -- where the arrows appear or disappear
-    if win and vim.api.nvim_win_is_valid(win) then
-        vim.api.nvim__redraw({ win = win, statuscolumn = true })
-    end
-end
-
--- fold arrows show while the mouse is over the number area
-require("ui.mouse").on_move("statuscolumn", function(pos)
-    local info = pos.winid ~= 0 and vim.fn.getwininfo(pos.winid)[1]
-    local win = info and pos.wincol <= info.textoff and pos.winid or nil
-    if win ~= hovered_win then
-        local old = hovered_win
-        hovered_win = win
-        redraw(old)
-        redraw(win)
-    end
-end)
+return M

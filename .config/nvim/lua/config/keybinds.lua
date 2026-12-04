@@ -22,12 +22,12 @@ map({ "n", "i" }, "<C-f>", "<Esc>/", { desc = "Search in the file" })
 map("x", "<BS>", '"_d', { desc = "Delete selection" })
 map("x", "c", '"_c', { desc = "Change selection" })
 
-local paste = vim.paste
+local default_paste = vim.paste
 ---@diagnostic disable-next-line: duplicate-set-field
 vim.paste = function(lines, phase) -- Cmd-V
     -- phase -1 is a whole paste, 1 the first chunk of a long one: only these replace the selection
     local clipboard = (phase == -1 or phase == 1) and vim.fn.getreginfo("+")
-    local result = paste(lines, phase)
+    local result = default_paste(lines, phase)
     if clipboard then
         vim.fn.setreg("+", clipboard)
     end

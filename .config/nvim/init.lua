@@ -6,7 +6,7 @@ require("config.lsp")
 require("config.lazy")
 
 require("ui.mouse")
-require("ui.filetabs")
 require("ui.statuscolumn")
 require("ui.previewtab")
 require("ui.menu")
+require("ui.quit")

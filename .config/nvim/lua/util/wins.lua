@@ -19,6 +19,23 @@ function M.is_sidebar(win)
     return buf ~= nil and vim.bo[buf].filetype == "neo-tree"
 end
 
+-- the width you last dragged the sidebar to, saved by neotree/window.lua
+function M.sidebar_width()
+    return vim.g.NEOTREE_WIDTH or 40
+end
+
+-- a popup or other floating window
+function M.is_popup(win)
+    return vim.api.nvim_win_get_config(win).relative ~= ""
+end
+
+-- the current tab's windows except popups and the one given
+function M.others(win)
+    return vim.tbl_filter(function(other)
+        return other ~= win and not M.is_popup(other)
+    end, vim.api.nvim_tabpage_list_wins(0))
+end
+
 -- the file windows in a tab, current tab by default
 function M.files(tab)
     return vim.tbl_filter(M.is_file, vim.api.nvim_tabpage_list_wins(tab or 0))

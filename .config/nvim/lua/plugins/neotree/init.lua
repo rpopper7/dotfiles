@@ -1,8 +1,8 @@
-local window = require("plugins.neotree.window")
+local sidebar_window = require("plugins.neotree.window")
 local wins = require("util.wins")
 
 -- the top folder shows just its name, not the whole path
-local function name(config, node, state)
+local function root_name_component(config, node, state)
     local result = require("neo-tree.sources.common.components").name(config, node, state)
     if node:get_depth() == 1 then
         result.text = vim.fn.fnamemodify(node.path, ":t")
@@ -16,24 +16,23 @@ return {
     branch = "v3.x",
     dependencies = { "nvim-lua/plenary.nvim", "MunifTanjim/nui.nvim", "nvim-tree/nvim-web-devicons" },
     lazy = false, -- neo-tree loads its own parts when needed
-    init = window.setup,
+    init = sidebar_window.setup,
     keys = {
         { "<leader>e", "<Cmd>Neotree toggle<CR>", desc = "File sidebar" },
         { "<leader>gs", "<Cmd>Neotree git_status<CR>", desc = "Changed files" },
     },
     opts = {
-        close_if_last_window = true, -- quit nvim instead of leaving only the sidebar
+        close_if_last_window = false, -- quit.lua quits instead, asking to save first
         trash = { command = vim.fn.has("mac") == 1 and { "trash" } or nil },
         event_handlers = {
             {
                 event = "neo_tree_window_after_open",
                 handler = function(args)
-                    window.on_open(args.winid)
+                    sidebar_window.on_open(args.winid)
                 end,
             },
         },
         window = {
-            width = 40,
             mappings = { -- one click opens a folder or file
                 ["<LeftRelease>"] = function(state)
                     local pos = vim.fn.getmousepos()
@@ -76,7 +75,7 @@ return {
             },
         },
         git_status = {
-            components = { name = name },
+            components = { name = root_name_component },
             commands = {
                 -- opening a file from the Git tab also opens its diff (codediff.lua)
                 open = function(state)
@@ -87,9 +86,9 @@ return {
                 end,
             },
         },
-        buffers = { components = { name = name } },
+        buffers = { components = { name = root_name_component } },
         filesystem = {
-            components = { name = name },
+            components = { name = root_name_component },
             commands = {
                 -- in a diff tab (from the Git tab), close it and open the file in the main tab instead
                 open = function(state)
@@ -99,13 +98,17 @@ return {
                     end
                     local diff_tab = vim.api.nvim_tabpage_get_number(0)
                     vim.cmd.tabprevious() -- close it from outside: closing from inside leaves its sidebar alone, which quits
+                    -- that tab's sidebar may still be on Git: switch it first, so a redraw on the way never shows Git
+                    vim.cmd("Neotree filesystem show")
                     vim.cmd.tabclose(diff_tab)
                     local file_win = wins.files()[1]
                     if file_win then
                         vim.api.nvim_set_current_win(file_win)
                     end
-                    vim.cmd.edit(vim.fn.fnameescape(node.path))
-                    vim.cmd("Neotree filesystem show") -- that tab's sidebar may still be on Git
+                    -- only open it if it isn't open already: :edit would reload it, and the reload redraws mid-way
+                    if vim.fn.bufnr(node.path) ~= vim.api.nvim_get_current_buf() then
+                        vim.cmd.edit(vim.fn.fnameescape(node.path))
+                    end
                 end,
             },
             follow_current_file = { enabled = true }, -- highlight the open file in the tree

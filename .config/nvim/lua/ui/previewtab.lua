@@ -2,7 +2,7 @@
 -- until you edit, save or double-click it
 local wins = require("util.wins")
 local group = vim.api.nvim_create_augroup("previewtab", {})
-local preview -- the preview file's buffer
+local preview_buf -- the preview file's buffer
 
 -- is the mouse over the sidebar?
 local function in_sidebar(pos)
@@ -10,15 +10,15 @@ local function in_sidebar(pos)
 end
 
 -- turn the preview into a normal tab
-local function keep(buf)
-    if buf == preview and vim.api.nvim_buf_is_valid(buf) then
+local function make_permanent(buf)
+    if buf == preview_buf and vim.api.nvim_buf_is_valid(buf) then
         vim.b[buf].preview = false
-        preview = nil
-        vim.cmd.redrawstatus({ bang = true })
+        preview_buf = nil
+        vim.cmd("redrawstatus!")
     end
 end
 
-local function opened(buf)
+local function preview_if_new(buf)
     if not vim.api.nvim_buf_is_valid(buf) or vim.b[buf].seen then
         return
     end
@@ -30,21 +30,21 @@ local function opened(buf)
         return -- sidebar, help, empty page...
     end
     vim.b[buf].seen = true
-    local old = preview
-    if old and vim.api.nvim_buf_is_valid(old) then
-        if vim.bo[old].modified or #vim.fn.win_findbuf(old) > 0 then
-            keep(old) -- edited, or still on screen in a split
+    local old_preview = preview_buf
+    if old_preview and vim.api.nvim_buf_is_valid(old_preview) then
+        if vim.bo[old_preview].modified or #vim.fn.win_findbuf(old_preview) > 0 then
+            make_permanent(old_preview) -- edited, or still on screen in a split
         else
             -- hide its tab but keep the buffer, so <C-o> and <C-^> can still go back to it
-            vim.bo[old].buflisted = false
-            vim.b[old].preview = false
-            vim.b[old].seen = false
-            vim.b[old].replaced = true
+            vim.bo[old_preview].buflisted = false
+            vim.b[old_preview].preview = false
+            vim.b[old_preview].seen = false
+            vim.b[old_preview].replaced = true
         end
     end
-    preview = buf
+    preview_buf = buf
     vim.b[buf].preview = true
-    vim.cmd.redrawstatus({ bang = true })
+    vim.cmd("redrawstatus!")
 end
 
 vim.api.nvim_create_autocmd("VimEnter", { -- files named on the command line are normal tabs
@@ -57,7 +57,7 @@ vim.api.nvim_create_autocmd("VimEnter", { -- files named on the command line are
             group = group,
             callback = function(args)
                 vim.schedule(function() -- after plugins have set up their own windows
-                    opened(args.buf)
+                    preview_if_new(args.buf)
                 end)
             end,
         })
@@ -69,7 +69,7 @@ vim.api.nvim_create_autocmd({ "BufModifiedSet", "BufWritePost" }, {
     callback = function(args)
         if args.event == "BufWritePost" or vim.bo[args.buf].modified then
             vim.schedule(function()
-                keep(args.buf)
+                make_permanent(args.buf)
             end)
         end
     end,
@@ -77,9 +77,9 @@ vim.api.nvim_create_autocmd({ "BufModifiedSet", "BufWritePost" }, {
 
 vim.keymap.set({ "n", "i", "v" }, "<2-LeftMouse>", function() -- double-click its tab or its row in the sidebar
     local pos = vim.fn.getmousepos()
-    if require("ui.filetabs").mouse_on_tabs(pos) or in_sidebar(pos) then
+    if require("ui.tabbar.actions").mouse_on_tabs(pos) or in_sidebar(pos) then
         vim.schedule(function()
-            keep(vim.api.nvim_get_current_buf()) -- the file whose tab or row you clicked
+            make_permanent(vim.api.nvim_get_current_buf()) -- the file whose tab or row you clicked
         end)
     end
     -- in the sidebar the first click already opened the file: do nothing, so the cursor stays in the file

@@ -12,7 +12,7 @@ local function on_problem()
     return #vim.diagnostic.get(0, { lnum = vim.fn.line(".") - 1 }) > 0
 end
 
-local function on_link()  
+local function on_link()
     return vim.fn.expand("<cfile>"):match("^https?://") ~= nil
 end
 
@@ -88,8 +88,8 @@ local sidebar_menu = {
     },
 }
 
--- right clicking a file tab, bufferline.lua passes how to close the tab clicked
-local tab_close
+-- right clicking a file tab, tabbar.lua passes how to close the tab clicked
+local close_clicked_tab
 local tab_menu = {
     {
         { "\u{ea76}", "Close", run = { nvi = "<Cmd>lua require('ui.menu').close_tab()<CR>" } },
@@ -107,24 +107,25 @@ local function keys_for(item, mode)
     end
 end
 
-local function build(menu, mode, remap, name)
-    name = name or "PopUp"
-    vim.cmd("silent! aunmenu " .. name)
-    local add = mode .. (remap and "menu" or "noremenu")
-    local first = true
-    for i, group in ipairs(menu) do
-        local shown = vim.tbl_filter(function(item)
+local function build(menu, mode, remap, menu_name)
+    menu_name = menu_name or "PopUp"
+    vim.cmd("silent! aunmenu " .. menu_name)
+    local menu_cmd = mode .. (remap and "menu" or "noremenu")
+    local first_section = true
+    for i, section in ipairs(menu) do
+        local visible = vim.tbl_filter(function(item)
             return keys_for(item, mode) and (not item.show or item.show())
-        end, group)
-        if #shown > 0 then
-            if not first then
-                vim.cmd(mode .. "noremenu " .. name .. ".-" .. i .. "- <Nop>")
+        end, section)
+        if #visible > 0 then
+            if not first_section then
+                vim.cmd(mode .. "noremenu " .. menu_name .. ".-" .. i .. "- <Nop>")
             end
-            first = false
+            first_section = false
         end
-        for _, item in ipairs(shown) do
-            local label = (item[1] .. "  " .. item[2]):gsub("[ .]", "\\%0") -- menu names escape spaces and dots
-            vim.cmd(add .. " " .. name .. "." .. label .. " " .. MARK_CHOSEN .. keys_for(item, mode))
+        for _, item in ipairs(visible) do
+            local icon, text = item[1], item[2]
+            local label = (icon .. "  " .. text):gsub("[ .]", "\\%0") -- menu names escape spaces and dots
+            vim.cmd(menu_cmd .. " " .. menu_name .. "." .. label .. " " .. MARK_CHOSEN .. keys_for(item, mode))
         end
     end
 end
@@ -132,7 +133,7 @@ end
 vim.api.nvim_create_autocmd("MenuPopup", {
     group = vim.api.nvim_create_augroup("menu", {}),
     callback = function(args)
-        if require("ui.filetabs").mouse_on_tabs(vim.fn.getmousepos()) then
+        if require("ui.tabbar.actions").mouse_on_tabs(vim.fn.getmousepos()) then
             vim.cmd("silent! aunmenu PopUp") -- tabs have their own menu, empty one doesn't show
             return
         end
@@ -146,9 +147,9 @@ vim.api.nvim_create_autocmd("MenuPopup", {
 
 local M = {}
 
--- bufferline.lua calls this on a tab right-click with a function that closes that tab
+-- tabbar.lua calls this on a tab right-click with a function that closes that tab
 function M.open_tab_menu(close)
-    tab_close = close
+    close_clicked_tab = close
     local mode = vim.fn.mode():sub(1, 1)
     mode = mode:match("[vV\22]") and "v" or mode == "i" and "i" or "n"
     build(tab_menu, mode, false, "]TabMenu") -- ] keeps it off the menu bar
@@ -156,7 +157,7 @@ function M.open_tab_menu(close)
 end
 
 function M.close_tab()
-    tab_close()
+    close_clicked_tab()
 end
 
 -- grug-far limited to this file, a \ keeps spaces in the name from splitting it
