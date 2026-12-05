@@ -1,4 +1,4 @@
--- clicking in a file's text starts typing there, like other editors; dragging still selects
+-- clicking in a file's text starts typing there, like other editors
 local wins = require("util.wins")
 local M = {}
 

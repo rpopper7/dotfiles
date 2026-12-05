@@ -4,9 +4,11 @@
 vim.diagnostic.config({
     virtual_text = { current_line = true }, -- message on the cursor's line only
     severity_sort = true, -- errors before warnings
-    signs = { -- no icons; the line number turns red for errors, yellow for warnings
-        text = { "", "", "", "" }, -- one per severity: error, warning, info, hint
-        numhl = { "DiagnosticError", "DiagnosticWarn" },
+    signs = { -- the line number turns red for errors, yellow for warnings
+        numhl = {
+            [vim.diagnostic.severity.ERROR] = "DiagnosticError",
+            [vim.diagnostic.severity.WARN] = "DiagnosticWarn",
+        },
     },
 })
 

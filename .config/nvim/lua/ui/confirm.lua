@@ -127,7 +127,7 @@ function M.ask(question, buttons)
     })
 end
 
--- Save, Don't Save or Cancel for unsaved files; Save only shows if they all have names to save to
+-- Save, Don't Save or Cancel for unsaved files, with Save only if they all have names to save to
 function M.ask_unsaved(bufs, saved, discard)
     local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(bufs[1]), ":t")
     local question = #bufs > 1 and { { #bufs .. " files", "Title" }, { " have unsaved changes" } }

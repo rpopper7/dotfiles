@@ -1,4 +1,5 @@
--- what kind a window is (a file, the sidebar, a popup) and finding them; the window is the current one if not given
+-- what kind a window is (a file, the sidebar, a popup) and finding windows
+-- each function uses the current window or tab when none is given
 local M = {}
 
 -- nil once the window has closed

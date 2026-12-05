@@ -41,7 +41,7 @@ function M.mouse_on_tabs(pos)
     return pos.winid ~= 0 and pos.winrow == 1 and wins.is_file(pos.winid) and vim.wo[pos.winid].winbar ~= ""
 end
 
--- the next or previous tab's file, wrapping around; step is 1 or -1
+-- the next (step 1) or previous (step -1) tab's file, wrapping around
 function M.cycle(step)
     local bufs = M.files()
     if #bufs == 0 or not wins.is_file() then
@@ -74,7 +74,7 @@ function M.close(buf)
     end)
 end
 
--- a click on a tab runs in the window you were in, so move to the clicked one first; keys skip this
+-- a click on a tab would run in the window you were in, so move to the clicked window first
 function M.run_in_clicked_window(action, buf)
     local win = vim.fn.getmousepos().winid
     if win ~= 0 and require("util.mouse").clicking() then

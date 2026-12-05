@@ -1,7 +1,7 @@
 return {
     -- syntax highlighting and indentation that understands the code's structure
     "nvim-treesitter/nvim-treesitter",
-    branch = "main", -- the rewrite (master is old, frozen version); needs tree-sitter-cli
+    branch = "main", -- the rewrite, which needs tree-sitter-cli (master is the old frozen version)
     lazy = false, -- main branch doesn't support lazy loading
     build = ":TSUpdate", -- update parsers when the plugin updates
     config = function()

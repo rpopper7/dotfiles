@@ -13,7 +13,7 @@ return {
             mappings = false, -- no colored icon on every item
             keys = { Space = "Space" }, -- the word instead of icon
         },
-        -- selecting text doesn't pop up every key; it shows up after a key like space or g
+        -- while selecting text, the key list waits for a key like space or g
         defer = function(ctx)
             return ctx.mode == "v" or ctx.mode == "V" or ctx.mode == "<C-V>"
         end,

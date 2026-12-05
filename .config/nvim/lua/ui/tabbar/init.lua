@@ -141,7 +141,7 @@ local Tab = {
         bar.buttons[self.bufnr] = bar.next_col + tab.button_col
         bar.next_col = bar.next_col + tab.width
     end,
-    -- selected bright and bold, shown dimmer, both open onto the file; the rest gray with the bottom line
+    -- bright and bold in the window you're in, dimmer in other windows, the rest gray and underlined
     hl = function(self)
         local C = palette()
         local hl

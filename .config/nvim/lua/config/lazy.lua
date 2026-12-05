@@ -21,6 +21,6 @@ require("lazy").setup({
     rocks = { enabled = false }, -- no plugins need luarocks
     change_detection = { notify = false }, -- reload plugin files on save without a popup
     performance = {
-        rtp = { disabled_plugins = { "netrwPlugin" } }, -- using neotree instead, removes flash of this first
+        rtp = { disabled_plugins = { "netrwPlugin" } }, -- stop netrw from loading before neotree
     },
 })

@@ -24,7 +24,8 @@ vim.on_key(function(key)
     end
 end, vim.api.nvim_create_namespace("mouse"))
 
--- find(pos) gives the window and item under the mouse; redraw(win) runs for the windows it leaves and enters
+-- find(pos) gives the window and item under the mouse
+-- redraw(win) runs for the windows the mouse leaves and enters
 -- returns a function that gives the hovered window and item
 function M.on_hover(name, find, redraw)
     local hovered_win, hovered_item
@@ -46,7 +47,7 @@ function M.on_hover(name, find, redraw)
     end
 end
 
--- true while a click is being handled, false for a typed key; double and shift clicks end in the button too
+-- true while a click is being handled, false for a typed key (double and shift clicks end in the button too)
 function M.clicking()
     return CLICK_KEYS[last_key:sub(-3)] == true
 end

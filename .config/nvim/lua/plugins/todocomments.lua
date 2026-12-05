@@ -1,5 +1,5 @@
 return {
-    -- highlights keywords in comments; these show each style:
+    -- highlights keywords in comments, like these:
     -- FIX:
     -- TODO:
     -- HACK:

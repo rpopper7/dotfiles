@@ -27,7 +27,7 @@ vim.api.nvim_create_autocmd("QuitPre", {
     end,
 })
 
--- :q on the last file quits too; neo-tree's close_if_last_window only warns about unsaved files
+-- :q on the last file quits too, asking to save first (neo-tree's close_if_last_window doesn't ask)
 vim.api.nvim_create_autocmd("WinClosed", {
     group = group,
     callback = function(args)

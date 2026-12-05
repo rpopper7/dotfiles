@@ -2,7 +2,7 @@
 return {
     cmd = { "vscode-eslint-language-server", "--stdio" },
     filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
-    -- only start in projects with an ESLint config; the folder holding it is the root
+    -- only start in projects with an ESLint config, using its folder as the root
     root_markers = { "eslint.config.mjs", "eslint.config.js", "eslint.config.ts", ".eslintrc.json" },
     workspace_required = true,
 
@@ -22,7 +22,7 @@ return {
         useESLintClass = false,
         experimental = {},
         codeActionOnSave = { enable = false, mode = "all" },
-        format = false, -- prettier will format; eslint only lints
+        format = false, -- prettier formats, eslint only checks
         quiet = false,
         onIgnoredFiles = "off",
         rulesCustomizations = {},

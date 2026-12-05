@@ -4,7 +4,7 @@ return {
     cmd = "CodeDiff",
     init = function()
         local group = vim.api.nvim_create_augroup("codediff", {})
-        -- :GitChanges opens the current file's diff in a new tab (q closes); ! skips the messages
+        -- :GitChanges opens the current file's diff in a new tab that q closes, and ! skips the messages
         vim.api.nvim_create_user_command("GitChanges", function(cmd)
             local say = function(msg)
                 if not cmd.bang then

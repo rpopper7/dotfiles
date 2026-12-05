@@ -61,7 +61,7 @@ return {
                 folder_empty_open = "\u{eab4}",
             },
             git_status = {
-                symbols = { -- one letter per kind of change; empty hides the extra staged/unstaged icon
+                symbols = { -- one letter per kind of change, and empty ones hide the extra staged/unstaged icon
                     added = "A",
                     modified = "M",
                     deleted = "D",
@@ -80,7 +80,7 @@ return {
                 -- opening a file from the Git tab also opens its diff (codediff.lua)
                 open = function(state)
                     require("neo-tree.sources.common.commands").open(state)
-                    vim.schedule(function() -- after the file has opened; folders and new files are skipped
+                    vim.schedule(function() -- after the file has opened, skipping folders and new files
                         vim.cmd("GitChanges!")
                     end)
                 end,
