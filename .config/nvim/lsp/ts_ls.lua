@@ -1,4 +1,4 @@
--- TypeScript/JavaScript language server: errors, go to definition, imports, rename
+-- TypeScript and JavaScript: errors, go to definition, imports, rename
 return {
     cmd = { "typescript-language-server", "--stdio" },
     filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },

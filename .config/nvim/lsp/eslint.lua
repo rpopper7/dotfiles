@@ -11,6 +11,7 @@ return {
         vim.api.nvim_buf_create_user_command(bufnr, "LspEslintFixAll", function()
             client:request_sync("workspace/executeCommand", {
                 command = "eslint.applyAllFixes",
+                -- buf_versions isn't in Neovim's docs, but it's what nvim-lspconfig uses
                 arguments = { { uri = vim.uri_from_bufnr(bufnr), version = vim.lsp.util.buf_versions[bufnr] } },
             }, nil, bufnr)
         end, {})
@@ -46,7 +47,7 @@ return {
         end
     end,
 
-    -- questions the server sends back to the editor
+    -- messages the server sends to the editor
     handlers = {
         ["eslint/openDoc"] = function(_, result) -- "show documentation for this rule"
             if result then
