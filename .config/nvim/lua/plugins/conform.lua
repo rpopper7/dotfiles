@@ -3,8 +3,8 @@ return {
     "stevearc/conform.nvim",
     lazy = true, -- loads the first time it's used
     init = function()
-        -- :FormatFile and :FormatSelection (whole selected lines; conform's own
-        -- selection range misses the last character, so stylua skips the last line)
+        -- :FormatFile and :FormatSelection, which formats whole selected lines
+        -- conform's own selection range misses the last character, so stylua would skip the last line
         vim.api.nvim_create_user_command("FormatFile", function()
             require("conform").format()
         end, {})

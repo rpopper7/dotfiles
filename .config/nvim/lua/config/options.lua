@@ -1,8 +1,11 @@
+-- Neovim's settings
+
 -- GENERAL
 vim.o.clipboard = "unnamedplus" -- yank and paste use the system clipboard
 vim.o.undofile = true -- keep undo history after closing a file
 vim.o.swapfile = false
-vim.o.updatetime = 250 -- faster hover and diagnostics (default 4000ms)
+vim.o.updatetime = 250 -- plugins waiting for the cursor to rest (CursorHold) run sooner (default 4000ms)
+vim.o.confirm = true -- :q and :bd ask to save instead of failing
 
 -- INDENTATION
 vim.o.expandtab = true -- spaces, not tabs
@@ -16,12 +19,13 @@ vim.o.smartcase = true -- ...unless the search has a capital letter
 -- CURSOR
 vim.o.cursorline = true
 vim.o.scrolloff = 15 -- lines kept visible above and below the cursor
-vim.o.sidescrolloff = 15 -- cols kept visible left and right of cursor
+vim.o.sidescrolloff = 15 -- columns kept visible left and right of the cursor
 
 -- TEXT
 vim.o.wrap = false
 vim.o.breakindent = true -- if wrap is turned on, wrapped lines keep their indent
 vim.o.fillchars = "eob: ,fold: " -- no ~ past the end of a file, no dots after a closed fold
+vim.o.selection = "old" -- a selection stops at the line's last character, so deleting doesn't pull up the next line
 
 -- COLUMNS
 vim.o.number = true
@@ -37,5 +41,3 @@ vim.o.foldtext = 'getline(v:foldstart) .. " … "' -- a closed fold shows its fi
 vim.o.mouse = "a" -- all modes, including the command line
 vim.o.winborder = "rounded" -- floating windows
 vim.o.pumborder = "rounded" -- menus, like the right-click menu
-vim.o.selection = "old" -- a selection stops at line's last character, so deleting doesn't pull up the next line
-vim.o.confirm = true -- :q and :bd ask to save instead of failing

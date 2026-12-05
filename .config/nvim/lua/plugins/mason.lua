@@ -13,7 +13,7 @@ return {
         })
         local installer = require("mason-tool-installer")
         installer.setup({
-            ensure_installed = vim.list_extend({ "stylua", "prettier" }, require("config.servers")),
+            ensure_installed = vim.list_extend({ "stylua", "prettier" }, require("config.lsp")),
             auto_update = true,
             debounce_hours = 24, -- check for updates at most once a day
         })

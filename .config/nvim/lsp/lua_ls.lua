@@ -1,4 +1,4 @@
--- Lua language server
+-- Lua: errors, completion and hover docs, including Neovim's vim.*
 return {
     cmd = { "lua-language-server" },
     filetypes = { "lua" },

@@ -1,3 +1,15 @@
+-- a clickable icon that runs a command
+local function button(icon, command)
+    return {
+        function()
+            return icon
+        end,
+        on_click = function()
+            vim.cmd(command)
+        end,
+    }
+end
+
 return {
     -- status bar at the bottom of the screen
     "nvim-lualine/lualine.nvim",
@@ -10,26 +22,14 @@ return {
         sections = {
             -- search & find-files buttons, then lualine's default right side + plugin update count
             lualine_x = {
-                { -- clickable buttons
-                    function()
-                        return "\u{ea6d}"
-                    end,
-                    on_click = function()
-                        vim.cmd("Telescope live_grep")
-                    end,
-                },
-                {
-                    function()
-                        return "\u{ea94}"
-                    end,
-                    on_click = function()
-                        vim.cmd("Telescope find_files")
-                    end,
-                },
+                button("\u{ea6d}", "Telescope live_grep"),
+                button("\u{ea94}", "Telescope find_files"),
                 {
                     require("lazy.status").updates,
                     cond = require("lazy.status").has_updates,
-                    color = { fg = "#ff9e65" }, -- orange
+                    color = function()
+                        return { fg = require("catppuccin.palettes").get_palette().peach }
+                    end,
                 },
                 "encoding",
                 "fileformat",

@@ -2,7 +2,7 @@
 return {
     cmd = { "vscode-eslint-language-server", "--stdio" },
     filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
-    -- only start in projects with an ESLint config; the folder holding it is the root
+    -- only start in projects with an ESLint config, using its folder as the root
     root_markers = { "eslint.config.mjs", "eslint.config.js", "eslint.config.ts", ".eslintrc.json" },
     workspace_required = true,
 
@@ -11,6 +11,7 @@ return {
         vim.api.nvim_buf_create_user_command(bufnr, "LspEslintFixAll", function()
             client:request_sync("workspace/executeCommand", {
                 command = "eslint.applyAllFixes",
+                -- buf_versions isn't in Neovim's docs, but it's what nvim-lspconfig uses
                 arguments = { { uri = vim.uri_from_bufnr(bufnr), version = vim.lsp.util.buf_versions[bufnr] } },
             }, nil, bufnr)
         end, {})
@@ -22,7 +23,7 @@ return {
         useESLintClass = false,
         experimental = {},
         codeActionOnSave = { enable = false, mode = "all" },
-        format = false, -- prettier will format; eslint only lints
+        format = false, -- prettier formats, eslint only checks
         quiet = false,
         onIgnoredFiles = "off",
         rulesCustomizations = {},
@@ -46,7 +47,7 @@ return {
         end
     end,
 
-    -- questions the server sends back to the editor
+    -- messages the server sends to the editor
     handlers = {
         ["eslint/openDoc"] = function(_, result) -- "show documentation for this rule"
             if result then

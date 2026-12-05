@@ -8,7 +8,4 @@ return {
         ".git",
     },
     workspace_required = true, -- only start inside a project, not for loose files
-    capabilities = { -- lets it notice when CSS files change
-        workspace = { didChangeWatchedFiles = { dynamicRegistration = true } },
-    },
 }

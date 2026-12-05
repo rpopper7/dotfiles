@@ -1,12 +1,7 @@
--- Init.lua
+-- loads Neovim's settings, then the plugins, then this config's own features
 
 require("config.options")
-require("config.keybinds") -- sets the leader key - must load before plugins
+require("config.keymaps") -- sets the leader key, which has to happen before plugins load
 require("config.lsp")
 require("config.lazy")
-
-require("ui.mouse")
-require("ui.filetabs")
-require("ui.statuscolumn")
-require("ui.previewtab")
-require("ui.menu")
+require("ui")
