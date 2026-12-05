@@ -5,8 +5,7 @@ require("config.keymaps") -- sets the leader key - must load before plugins
 require("config.lsp")
 require("config.lazy")
 
-require("ui.clicktotype")
+require("ui.file_tabs")
+require("ui.file_mouse")
 require("ui.statuscolumn")
-require("ui.previewtab")
-require("ui.menu")
-require("ui.quit")
+require("ui.right_click_menu")

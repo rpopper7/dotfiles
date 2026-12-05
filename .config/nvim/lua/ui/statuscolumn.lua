@@ -1,5 +1,5 @@
--- left of the text: line number, Git bar, then fold arrows that show while the mouse is over this area
-local wins = require("util.wins")
+-- the column left of the text: line number, Git bar and fold arrows
+local windows = require("util.windows")
 local M = {}
 
 -- the window whose number area the mouse is over, fold arrows shown there
@@ -19,8 +19,7 @@ local function git_bar(buf, lnum) -- 1 cell wide
     return (require("gitsigns").statuscolumn(buf, lnum):gsub(" $", "")) -- gitsigns pads to 2 cells, so drop one
 end
 
--- does a fold start on this line? Treesitter marks starts with ">": comparing fold levels misses a block that
--- comes right after another one (an `if` after a `for`), since both lines have the same level
+-- Treesitter marks where a fold starts, which catches a block right after another at the same level
 local function fold_starts(lnum)
     if vim.wo.foldmethod == "expr" and vim.wo.foldexpr:find("treesitter") then
         return tostring(vim.treesitter.foldexpr(lnum)):sub(1, 1) == ">"
@@ -40,18 +39,24 @@ end
 function M.draw()
     local win = vim.g.statusline_winid
     local buf = vim.api.nvim_win_get_buf(win)
-    local in_diff = wins.is_diff_tab(vim.api.nvim_win_get_tabpage(win)) -- diff tabs: both sides get numbers, no Git bar
-    if vim.bo[buf].buftype ~= "" and not (in_diff and vim.bo[buf].buftype == "nowrite") then
+    -- in a diff tab both sides get numbers and no Git bar
+    local in_diff = windows.is_diff_tab(vim.api.nvim_win_get_tabpage(win))
+    local diff_old_side = in_diff and vim.bo[buf].buftype == "nowrite" -- codediff's old version is a nowrite buffer
+    if vim.bo[buf].buftype ~= "" and not diff_old_side then
         return "" -- sidebar, help, terminal...
     end
-    if wins.is_empty_page(buf) then
+    if windows.is_empty_page(buf) then
         return "" -- blank until you type in it
     end
-    local arrow = vim.api.nvim_win_call(win, function()
-        return fold_arrow(vim.v.lnum, win == hovered_win())
-    end)
+    local arrow = " " -- only on the real line, not codediff's old lines drawn above it or wrapped rows
+    if vim.v.virtnum == 0 then
+        arrow = vim.api.nvim_win_call(win, function()
+            return fold_arrow(vim.v.lnum, win == hovered_win())
+        end)
+    end
     local git_cell = in_diff and " " or git_bar(buf, vim.v.lnum)
-    local fold_cell = "%#FoldColumn#%@v:lua.require'ui.statuscolumn'.click_fold@" .. arrow .. "%T%* " -- clickable, then a space before the text
+    local click = "%@v:lua.require'ui.statuscolumn'.click_fold@"
+    local fold_cell = "%#FoldColumn#" .. click .. arrow .. "%T%* " -- then a space before the text
     return "%l" .. git_cell .. fold_cell
 end
 

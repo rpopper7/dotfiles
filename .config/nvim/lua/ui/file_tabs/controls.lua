@@ -1,5 +1,5 @@
--- what you do with tabs: switch, scroll through and close them
-local wins = require("util.wins")
+-- the tab order, and switching, scrolling through and closing tabs
+local windows = require("util.windows")
 local M = {}
 
 -- STATE
@@ -26,10 +26,10 @@ end
 
 -- PUBLIC
 -- open files in tab order: listed ones minus the empty page, the preview last
-function M.files()
+function M.open_files()
     local normal, preview = {}, {}
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        if vim.bo[buf].buflisted and not wins.is_empty_page(buf) then
+        if vim.bo[buf].buflisted and not windows.is_empty_page(buf) then
             table.insert(vim.b[buf].preview and preview or normal, buf)
         end
     end
@@ -38,13 +38,13 @@ end
 
 -- file windows have the tabs as their top bar, the sidebar has its own
 function M.mouse_on_tabs(pos)
-    return pos.winid ~= 0 and pos.winrow == 1 and wins.is_file(pos.winid) and vim.wo[pos.winid].winbar ~= ""
+    return pos.winid ~= 0 and pos.winrow == 1 and windows.is_file(pos.winid) and vim.wo[pos.winid].winbar ~= ""
 end
 
 -- the next (step 1) or previous (step -1) tab's file, wrapping around
 function M.cycle(step)
-    local bufs = M.files()
-    if #bufs == 0 or not wins.is_file() then
+    local bufs = M.open_files()
+    if #bufs == 0 or not windows.is_file() then
         return
     end
     local index = vim.fn.index(bufs, vim.api.nvim_get_current_buf()) -- from 0, -1 on the empty page
@@ -67,7 +67,7 @@ function M.close(buf)
     if not shown_here then
         vim.api.nvim_win_set_buf(win, buf) -- show it first so Cancel leaves you on it, like VS Code
     end
-    require("ui.confirm").ask_unsaved({ buf }, function()
+    require("ui.save_popup").ask_unsaved({ buf }, function()
         bufremove.delete(buf)
     end, function()
         bufremove.delete(buf, true)
@@ -103,7 +103,7 @@ for _, map in ipairs({
 end
 
 -- AUTOCMDS
-local group = vim.api.nvim_create_augroup("tabbar", {})
+local group = vim.api.nvim_create_augroup("file_tabs", {})
 vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete" }, { -- a file opened or closed: redraw every tab bar
     group = group,
     callback = function()
@@ -116,7 +116,7 @@ vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete" }, { -- a file opened or clo
 vim.api.nvim_create_autocmd("BufHidden", {
     group = group,
     callback = function(args)
-        if wins.is_empty_page(args.buf) then
+        if windows.is_empty_page(args.buf) then
             vim.schedule(function()
                 pcall(vim.api.nvim_buf_delete, args.buf, {})
             end)

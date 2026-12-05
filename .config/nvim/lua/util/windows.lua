@@ -56,9 +56,4 @@ function M.others(win)
     end, vim.api.nvim_tabpage_list_wins(0))
 end
 
--- the width you last dragged the sidebar to, saved by neotree/sidebar.lua
-function M.sidebar_width()
-    return vim.g.NEOTREE_WIDTH or 40
-end
-
 return M

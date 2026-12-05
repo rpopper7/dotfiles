@@ -1,25 +1,28 @@
 -- quits nvim instead of leaving the sidebar alone on screen, asking first if anything's unsaved
-local wins = require("util.wins")
-local group = vim.api.nvim_create_augroup("quit", {})
+local windows = require("util.windows")
+local group = vim.api.nvim_create_augroup("neotree_quit", {})
+
+-- files with changes that would stop Neovim from quitting
+local function unsaved_files()
+    return vim.tbl_filter(function(buf)
+        return vim.bo[buf].modified and vim.bo[buf].buftype == ""
+    end, vim.api.nvim_list_bufs())
+end
 
 -- :q in the sidebar quits when all that's left is the empty page
 vim.api.nvim_create_autocmd("QuitPre", {
     group = group,
     callback = function()
-        if not wins.is_sidebar() then
+        if not windows.is_sidebar() then
             return
         end
-        local others = wins.others()
-        for _, win in ipairs(others) do
-            if not wins.is_empty_page(vim.api.nvim_win_get_buf(win)) then
-                return
-            end
-        end
-        -- unsaved changes make the quit fail, so keep empty page or sidebar is left alone
-        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-            if vim.bo[buf].modified then
-                return
-            end
+        local others = windows.others()
+        local only_empty_page = vim.iter(others):all(function(win)
+            return windows.is_empty_page(vim.api.nvim_win_get_buf(win))
+        end)
+        -- with unsaved files the quit fails, so keep the empty page or the sidebar would be left alone
+        if not only_empty_page or #unsaved_files() > 0 then
+            return
         end
         for _, win in ipairs(others) do
             vim.api.nvim_win_close(win, false)
@@ -32,11 +35,11 @@ vim.api.nvim_create_autocmd("WinClosed", {
     group = group,
     callback = function(args)
         local closing_win = tonumber(args.match)
-        if not closing_win or wins.is_popup(closing_win) then
+        if not closing_win or windows.is_popup(closing_win) then
             return
         end
-        local others = wins.others(closing_win)
-        if #others ~= 1 or not wins.is_sidebar(others[1]) then
+        local others = windows.others(closing_win)
+        if #others ~= 1 or not windows.is_sidebar(others[1]) then
             return
         end
         local sidebar = others[1]
@@ -45,18 +48,16 @@ vim.api.nvim_create_autocmd("WinClosed", {
                 return
             end
             vim.api.nvim_set_current_win(sidebar)
-            local unsaved = vim.tbl_filter(function(buf)
-                return vim.bo[buf].buflisted and vim.bo[buf].modified
-            end, vim.api.nvim_list_bufs())
+            local unsaved = unsaved_files()
             if #unsaved == 0 or #vim.api.nvim_list_tabpages() > 1 then
                 vim.cmd.quit() -- nvim, or just this tab if there are others
                 return
             end
             -- bring the file back beside the sidebar, then ask
             vim.cmd("rightbelow vsplit")
-            vim.api.nvim_win_set_width(sidebar, wins.sidebar_width())
+            vim.api.nvim_win_set_width(sidebar, require("plugins.neotree.sidebar").width())
             vim.api.nvim_set_current_buf(unsaved[1])
-            require("ui.confirm").ask_unsaved(unsaved, vim.cmd.qall, function()
+            require("ui.save_popup").ask_unsaved(unsaved, vim.cmd.qall, function()
                 vim.cmd("qall!")
             end)
         end)

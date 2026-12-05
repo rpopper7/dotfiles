@@ -43,7 +43,7 @@ return {
             group = group,
             pattern = "CodeDiffOpen",
             callback = function(event)
-                vim.t[event.data.tabpage].codediff = true -- util/wins.lua is_diff_tab
+                vim.t[event.data.tabpage].codediff = true -- util/windows.lua is_diff_tab
                 if event.data.mode == "standalone" then -- not codediff's own explorer view
                     vim.schedule(function()
                         vim.cmd("Neotree show git_status") -- show doesn't move the cursor out of the diff

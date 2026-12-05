@@ -1,4 +1,4 @@
-local wins = require("util.wins")
+local windows = require("util.windows")
 local group -- made in M.setup, so a reload replaces the autocmds instead of adding more
 
 -- open the sidebar when nvim starts on a folder, or a file in a Git repo
@@ -30,7 +30,8 @@ local function highlight_open_file()
     vim.api.nvim_set_decoration_provider(open_file_ns, {
         on_win = function(_, win)
             -- nil until neo-tree has finished setting up the window: skip drawing until then
-            drawn_state = wins.is_sidebar(win) and require("neo-tree.sources.manager").get_state_for_window(win) or nil
+            drawn_state = windows.is_sidebar(win) and require("neo-tree.sources.manager").get_state_for_window(win)
+                or nil
             return drawn_state ~= nil
         end,
         on_line = function(_, _, buf, row)
@@ -47,7 +48,7 @@ local function highlight_open_file()
             if vim.bo[args.buf].buftype == "" then
                 open_file = vim.api.nvim_buf_get_name(args.buf)
                 for _, win in ipairs(vim.api.nvim_list_wins()) do -- move the highlight now
-                    if wins.is_sidebar(win) then
+                    if windows.is_sidebar(win) then
                         vim.api.nvim__redraw({ win = win, valid = false, flush = false }) -- redraw with next screen update, not rn
                     end
                 end
@@ -63,7 +64,7 @@ local function highlight_hovered_row()
         -- below the list getmousepos still gives the last line, so check that line is where the mouse is
         if
             pos.winid ~= 0
-            and wins.is_sidebar(pos.winid)
+            and windows.is_sidebar(pos.winid)
             and pos.line > 0
             and vim.fn.screenpos(pos.winid, pos.line, 1).row == pos.screenrow
         then
@@ -105,7 +106,7 @@ local function style_focus()
     vim.api.nvim_create_autocmd({ "WinEnter", "WinLeave" }, {
         group = group,
         callback = function(args)
-            if wins.is_sidebar() then
+            if windows.is_sidebar() then
                 style_focus_on(vim.api.nvim_get_current_win(), args.event == "WinEnter")
             end
         end,
@@ -120,7 +121,7 @@ local function remember_width()
             for _, win in ipairs(vim.v.event.windows) do
                 local width = vim.api.nvim_win_get_width(win)
                 -- skip full width: the sidebar fills the screen for a moment when last file closes
-                if wins.is_sidebar(win) and width < vim.o.columns then
+                if windows.is_sidebar(win) and width < vim.o.columns then
                     vim.g.NEOTREE_WIDTH = width -- all caps: nvim saves it on exit
                 end
             end
@@ -129,6 +130,11 @@ local function remember_width()
 end
 
 local M = {}
+
+-- the width you last dragged the sidebar to
+function M.width()
+    return vim.g.NEOTREE_WIDTH or 40
+end
 
 function M.setup()
     group = vim.api.nvim_create_augroup("neotree_sidebar", {})
@@ -143,7 +149,7 @@ function M.on_open(win)
     -- ignore options.lua's scroll margins: scroll the list normally, don't slide sideways on long names
     vim.wo[win].scrolloff = 0
     vim.wo[win].sidescrolloff = 0
-    vim.api.nvim_win_set_width(win, wins.sidebar_width())
+    vim.api.nvim_win_set_width(win, M.width())
     -- WinEnter came before the window was the sidebar, so style it now
     style_focus_on(win, win == vim.api.nvim_get_current_win())
 end

@@ -1,5 +1,5 @@
 local sidebar = require("plugins.neotree.sidebar")
-local wins = require("util.wins")
+local windows = require("util.windows")
 
 -- the top folder shows just its name, not the whole path
 local function root_name_component(config, node, state)
@@ -16,13 +16,16 @@ return {
     branch = "v3.x",
     dependencies = { "nvim-lua/plenary.nvim", "MunifTanjim/nui.nvim", "nvim-tree/nvim-web-devicons" },
     lazy = false, -- neo-tree loads its own parts when needed
-    init = sidebar.setup,
+    init = function()
+        sidebar.setup()
+        require("plugins.neotree.quit")
+    end,
     keys = {
         { "<leader>e", "<Cmd>Neotree toggle<CR>", desc = "File sidebar" },
         { "<leader>gs", "<Cmd>Neotree git_status<CR>", desc = "Changed files" },
     },
     opts = {
-        close_if_last_window = false, -- quit.lua quits instead, asking to save first
+        close_if_last_window = false, -- neotree/quit.lua quits instead, asking to save first
         trash = { command = vim.fn.has("mac") == 1 and { "trash" } or nil },
         event_handlers = {
             {
@@ -93,7 +96,7 @@ return {
                 -- in a diff tab (from the Git tab), close it and open the file in the main tab instead
                 open = function(state)
                     local node = state.tree:get_node()
-                    if not (wins.is_diff_tab() and node.type == "file") then
+                    if not (windows.is_diff_tab() and node.type == "file") then
                         return require("neo-tree.sources.filesystem.commands").open(state)
                     end
                     local diff_tab = vim.api.nvim_tabpage_get_number(0)
@@ -101,7 +104,7 @@ return {
                     -- that tab's sidebar may still be on Git: switch it first, so a redraw on the way never shows Git
                     vim.cmd("Neotree filesystem show")
                     vim.cmd.tabclose(diff_tab)
-                    local file_win = wins.files()[1]
+                    local file_win = windows.files()[1]
                     if file_win then
                         vim.api.nvim_set_current_win(file_win)
                     end

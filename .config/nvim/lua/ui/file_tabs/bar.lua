@@ -1,5 +1,5 @@
--- The tab bar - tabs to switch open files, using heirline.lua
-local tab_actions = require("ui.tabbar.actions")
+-- how the tab bar looks, drawn by heirline.lua
+local controls = require("ui.file_tabs.controls")
 local M = {}
 
 -- SETTINGS
@@ -15,8 +15,8 @@ local tab_info = {} -- per file: label, icon and its color, the button's column 
 local bars = {} -- per window: where the next tab starts, each tab's button column, which sides have hidden tabs
 
 -- the close button under the mouse, an unsaved dot turns into x there
-local hovered_button = require("util.mouse").on_hover("tabbar", function(pos)
-    local bar = tab_actions.mouse_on_tabs(pos) and bars[pos.winid]
+local hovered_button = require("util.mouse").on_hover("file_tabs", function(pos)
+    local bar = controls.mouse_on_tabs(pos) and bars[pos.winid]
     for buf, col in pairs(bar and bar.buttons or {}) do
         if pos.wincol - 1 == col or pos.wincol - 1 == col + 1 then -- the button or the space after it
             return pos.winid, buf
@@ -113,19 +113,19 @@ local Button = {
     on_click = {
         minwid = tab_buf,
         callback = function(_, buf)
-            tab_actions.run_in_clicked_window(tab_actions.close, buf)
+            controls.run_in_clicked_window(controls.close, buf)
         end,
-        name = "tabbar_close",
+        name = "file_tabs_close",
     },
 }
 
--- clicks: left opens, middle closes, right opens tab menu (menu.lua)
+-- clicks: left opens, middle closes, right opens the tab menu (right_click_menu.lua)
 local click_actions = {
     l = vim.api.nvim_set_current_buf,
-    m = tab_actions.close,
+    m = controls.close,
     r = function(buf)
-        require("ui.menu").open_tab_menu(function()
-            tab_actions.close(buf)
+        require("ui.right_click_menu").open_tab_menu(function()
+            controls.close(buf)
         end)
     end,
 }
@@ -152,17 +152,17 @@ local Tab = {
         else
             hl = { fg = C.overlay1, bg = C.surface0, underline = true, sp = separator_color() }
         end
-        hl.italic = vim.b[self.bufnr].preview == true -- previewtab.lua
+        hl.italic = vim.b[self.bufnr].preview == true -- preview.lua
         return hl
     end,
     on_click = {
         minwid = tab_buf,
         callback = function(_, buf, _, button)
             if click_actions[button] then
-                tab_actions.run_in_clicked_window(click_actions[button], buf)
+                controls.run_in_clicked_window(click_actions[button], buf)
             end
         end,
-        name = "tabbar_click",
+        name = "file_tabs_click",
     },
     { provider = PADDING },
     Icon,
@@ -187,7 +187,7 @@ end
 local Tabs = {
     init = function(self)
         local win = vim.api.nvim_get_current_win()
-        local bufs = tab_actions.files()
+        local bufs = controls.open_files()
         describe_tabs(bufs)
         for i, buf in ipairs(bufs) do -- a new tab only where the file in that place changed
             if not (self[ARROWS + i] and self[ARROWS + i].bufnr == buf) then
