@@ -9,7 +9,7 @@ vim.api.nvim_create_autocmd("QuitPre", {
         if not wins.is_sidebar() then
             return
         end
-        local others = wins.others(vim.api.nvim_get_current_win())
+        local others = wins.others()
         for _, win in ipairs(others) do
             if not wins.is_empty_page(vim.api.nvim_win_get_buf(win)) then
                 return
