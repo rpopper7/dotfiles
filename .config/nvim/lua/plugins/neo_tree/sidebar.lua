@@ -113,6 +113,9 @@ local function style_focus()
         callback = function(args)
             if windows.is_sidebar() then
                 style_focus_on(vim.api.nvim_get_current_win(), args.event == "WinEnter")
+                if args.event == "WinEnter" then
+                    vim.cmd.stopinsert() -- clicking in from a file while typing stops typing
+                end
             end
         end,
     })

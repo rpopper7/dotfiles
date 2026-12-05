@@ -3,6 +3,7 @@ local windows = require("util.windows")
 local M = {}
 
 vim.cmd("autocmd! nvim.popupmenu") -- turn off Neovim's own right-click menu (:h vim_diff)
+vim.keymap.set("i", "<RightMouse>", "<Esc><RightMouse>", { desc = "Right-click leaves typing first" })
 
 -- WHEN ITEMS SHOW
 local function has_lsp()
@@ -101,9 +102,6 @@ local tab_menu = {
 }
 
 -- BUILDING A MENU
--- runs before each item so file_mouse.lua knows the click picked an item
-local MARK_CHOSEN = "<Cmd>lua require('ui.file_mouse').menu_item_chosen()<CR>"
-
 local function keys_for(item, mode)
     for modes, keys in pairs(item.run) do
         if modes:find(mode, 1, true) then
@@ -130,7 +128,7 @@ local function build(menu, mode)
         for _, item in ipairs(visible) do
             local icon, text = item[1], item[2]
             local label = (icon .. "  " .. text):gsub("[ .]", "\\%0") -- menu names escape spaces and dots
-            vim.cmd(menu_cmd .. " " .. menu_name .. "." .. label .. " " .. MARK_CHOSEN .. keys_for(item, mode))
+            vim.cmd(menu_cmd .. " " .. menu_name .. "." .. label .. " " .. keys_for(item, mode))
         end
     end
 end
