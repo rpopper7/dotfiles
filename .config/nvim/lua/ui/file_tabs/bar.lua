@@ -22,8 +22,8 @@ local hovered_button = require("util.mouse").on_hover("file_tabs", function(pos)
             return pos.winid, buf
         end
     end
-end, function(win)
-    vim.api.nvim__redraw({ win = win, winbar = true })
+end, function()
+    vim.cmd.redrawstatus({ bang = true }) -- every window's bar, cheap enough on hover changes
 end)
 
 -- HELPERS

@@ -9,6 +9,7 @@ local hovered_win = require("util.mouse").on_hover("statuscolumn", function(pos)
         return pos.winid
     end
 end, function(win)
+    -- internal (the __) with no public way to redraw one column, :redraw! is the fallback if it breaks
     vim.api.nvim__redraw({ win = win, statuscolumn = true })
 end)
 

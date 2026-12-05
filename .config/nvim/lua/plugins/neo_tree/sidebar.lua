@@ -51,6 +51,8 @@ local function highlight_open_file()
         callback = function(args)
             if vim.bo[args.buf].buftype == "" then
                 open_file = vim.api.nvim_buf_get_name(args.buf)
+                -- nvim__redraw is internal (the __) but there's no public way to redraw one window
+                -- if a Neovim update breaks it :h news will say, and :redraw! is the fallback
                 for _, win in ipairs(vim.api.nvim_list_wins()) do -- move the highlight now
                     if windows.is_sidebar(win) then
                         vim.api.nvim__redraw({ win = win, valid = false, flush = false }) -- with the next screen update
@@ -75,7 +77,7 @@ local function highlight_hovered_row()
             return pos.winid, pos.line
         end
     end, function(win)
-        vim.api.nvim__redraw({ win = win, valid = false })
+        vim.api.nvim__redraw({ win = win, valid = false }) -- internal, see highlight_open_file
     end)
     local hovered_row
     vim.api.nvim_set_decoration_provider(ns, {
