@@ -1,12 +1,12 @@
 return {
-    -- side-by-side Git diff that highlights changed words, opened from the Git tab in neotree.lua
+    -- side-by-side Git diff that highlights changed words, opened from the Git tab in neo_tree/init.lua
     "esmuellert/codediff.nvim",
     cmd = "CodeDiff",
     init = function()
         local group = vim.api.nvim_create_augroup("codediff", {})
         -- :GitChanges opens the current file's diff in a new tab that q closes, and ! skips the messages
         vim.api.nvim_create_user_command("GitChanges", function(cmd)
-            local say = function(msg)
+            local function say(msg)
                 if not cmd.bang then
                     vim.notify(msg)
                 end
@@ -16,7 +16,8 @@ return {
             if file == "" or vim.bo.buftype ~= "" then
                 return say("No file to compare here")
             end
-            local git_ok = function(...) -- run git in the file's folder, true if it succeeds
+            -- run git in the file's folder, true if it succeeds
+            local function git_ok(...)
                 return vim.system({ "git", ... }, { cwd = vim.fs.dirname(file) }):wait().code == 0
             end
             local relative_name = "./" .. vim.fs.basename(file)

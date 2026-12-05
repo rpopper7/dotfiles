@@ -18,7 +18,7 @@ return {
         require("todo-comments").setup(opts)
         -- redraw when a file loads: the first file after a bare `nvim` reuses the empty buffer and stays uncolored
         vim.api.nvim_create_autocmd("BufReadPost", {
-            group = vim.api.nvim_create_augroup("todocomments", {}),
+            group = vim.api.nvim_create_augroup("todo_comments", {}),
             callback = function()
                 vim.schedule(require("todo-comments.highlight").update)
             end,

@@ -1,10 +1,7 @@
 return {
     -- draws the file tabs in each file window's top bar
     "rebelot/heirline.nvim",
-    dependencies = {
-        "nvim-tree/nvim-web-devicons", -- file icons
-        "nvim-mini/mini.bufremove", -- closing a tab keeps its window, file_tabs/controls.lua
-    },
+    dependencies = { "nvim-tree/nvim-web-devicons" }, -- file icons
     lazy = false, -- needs to be set up before first windows open
     config = function()
         require("heirline").setup({

@@ -34,7 +34,7 @@ function M.is_empty_page(buf)
         and not bo.modified
         and vim.api.nvim_buf_line_count(buf) == 1
         and vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == ""
-        and (name == "" or vim.fn.isdirectory(name) == 1) -- the folder from `nvim some-folder` before neotree takes it
+        and (name == "" or vim.fn.isdirectory(name) == 1) -- the folder from `nvim some-folder` before neo-tree takes it
 end
 
 -- a tab codediff opened, marked in codediff.lua

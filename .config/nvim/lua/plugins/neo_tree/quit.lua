@@ -1,6 +1,6 @@
 -- quits nvim instead of leaving the sidebar alone on screen, asking first if anything's unsaved
 local windows = require("util.windows")
-local group = vim.api.nvim_create_augroup("neotree_quit", {})
+local group = vim.api.nvim_create_augroup("neo_tree_quit", {})
 
 -- files with changes that would stop Neovim from quitting
 local function unsaved_files()
@@ -55,7 +55,7 @@ vim.api.nvim_create_autocmd("WinClosed", {
             end
             -- bring the file back beside the sidebar, then ask
             vim.cmd("rightbelow vsplit")
-            vim.api.nvim_win_set_width(sidebar, require("plugins.neotree.sidebar").width())
+            vim.api.nvim_win_set_width(sidebar, require("plugins.neo_tree.sidebar").width())
             vim.api.nvim_set_current_buf(unsaved[1])
             require("ui.save_popup").ask_unsaved(unsaved, vim.cmd.qall, function()
                 vim.cmd("qall!")
