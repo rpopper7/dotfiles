@@ -1,15 +1,63 @@
--- clicking a menu line presses its key, since each clickable line ends with that key
+-- the key snacks shows at the end of a clickable line, nil for the logo and headings
+local function key_on_line(buf, lnum)
+    local line = vim.api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1] or ""
+    local key = line:match("%s(%S)%s*$")
+    if not key then
+        return nil
+    end
+    local is_item = vim.api.nvim_buf_call(buf, function()
+        local map = vim.fn.maparg(key, "n", false, true)
+        return map.buffer == 1 and map.desc == "Dashboard action" -- snacks' own key for that line
+    end)
+    return is_item and key or nil
+end
+
+-- clicking a line presses its key
 local function click_item()
     local pos = vim.fn.getmousepos()
-    if pos.winid ~= vim.api.nvim_get_current_win() or pos.line == 0 then
-        return
-    end
-    local line = vim.api.nvim_buf_get_lines(0, pos.line - 1, pos.line, false)[1] or ""
-    local key = line:match("%s(%S)%s*$")
-    local map = key and vim.fn.maparg(key, "n", false, true)
-    if map and map.buffer == 1 and map.desc == "Dashboard action" then -- snacks' own key for that line
+    local key = pos.winid == vim.api.nvim_get_current_win() and pos.line > 0 and key_on_line(0, pos.line)
+    if key then
         vim.api.nvim_feedkeys(key, "m", false)
     end
+end
+
+-- the mouse moves the selected row, so hovering and the arrow keys select the same line like in the sidebar
+local function hover_selects_row()
+    local hovered
+    hovered = require("util.mouse").on_hover("dashboard_hover", function(pos)
+        local buf = pos.winid ~= 0 and vim.api.nvim_win_get_buf(pos.winid)
+        if buf and vim.bo[buf].filetype == "snacks_dashboard" and pos.line > 0 and key_on_line(buf, pos.line) then
+            return pos.winid, pos.line
+        end
+    end, function(win)
+        vim.schedule(function()
+            local hovered_win, line = hovered()
+            if win == hovered_win and vim.api.nvim_win_is_valid(win) then
+                vim.api.nvim_win_set_cursor(win, { line, 0 }) -- snacks then moves it onto the item's text
+            end
+        end)
+    end)
+end
+
+-- no text cursor on the dashboard, the selected row shows where you are (same as the sidebar)
+local HIDDEN_CURSOR = "n-v-sm:NeoTreeHiddenCursor"
+local function hide_cursor_on(buf)
+    vim.opt.guicursor:append(HIDDEN_CURSOR)
+    local group = vim.api.nvim_create_augroup("dashboard_cursor", {})
+    vim.api.nvim_create_autocmd("BufEnter", {
+        group = group,
+        buffer = buf,
+        callback = function()
+            vim.opt.guicursor:append(HIDDEN_CURSOR)
+        end,
+    })
+    vim.api.nvim_create_autocmd("BufLeave", {
+        group = group,
+        buffer = buf,
+        callback = function()
+            vim.opt.guicursor:remove(HIDDEN_CURSOR)
+        end,
+    })
 end
 
 -- GIT STATUS [branch ↑ahead ↓behind]: changed files with their + and - counts, new files, then a summary
@@ -141,13 +189,26 @@ return {
     init = function()
         vim.api.nvim_create_autocmd("User", {
             pattern = "SnacksDashboardOpened",
-            group = vim.api.nvim_create_augroup("dashboard_clicks", {}),
+            group = vim.api.nvim_create_augroup("dashboard_mouse", {}),
             callback = function()
                 vim.keymap.set("n", "<LeftRelease>", click_item, { buffer = true, desc = "Open clicked item" })
+                hide_cursor_on(vim.api.nvim_get_current_buf())
             end,
         })
     end,
+    config = function(_, opts)
+        require("snacks").setup(opts)
+        hover_selects_row()
+    end,
     opts = {
+        styles = {
+            dashboard = { -- the selected row is highlighted and bold like the sidebar's (catppuccin.lua)
+                wo = {
+                    cursorline = true,
+                    winhighlight = "Normal:SnacksDashboardNormal,NormalFloat:SnacksDashboardNormal,CursorLine:NeoTreeCursorLine",
+                },
+            },
+        },
         dashboard = {
             enabled = true,
             preset = {
