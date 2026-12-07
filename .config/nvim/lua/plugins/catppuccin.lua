@@ -16,7 +16,7 @@ return {
                 -- brighter line numbers, easier to read on transparent background
                 LineNr = { fg = colors.overlay1 },
                 NeoTreeGitUntracked = { fg = colors.green }, -- new files green in the sidebar
-                NeoTreeCursorLine = { link = "PmenuSel" }, -- the selected row, moved by the mouse or arrow keys
+                NeoTreeCursorLine = { link = "PmenuSel" }, -- the selected row in the sidebar and oil, moved by the mouse or arrow keys
                 NeoTreeCurrentFile = { bg = colors.surface1, style = { "bold" } }, -- the open file's row (same file)
                 NeoTreeHiddenCursor = { blend = 100, nocombine = true }, -- see-through: no text cursor in the sidebar
                 -- Git changes: blue changed lines (gitsigns.lua), red old and green new words (codediff.lua)

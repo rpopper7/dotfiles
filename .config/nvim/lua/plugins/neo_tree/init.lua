@@ -58,15 +58,7 @@ return {
             {
                 event = "neo_tree_window_after_open",
                 handler = function(args)
-                    sidebar.on_open(args.winid, args.position)
-                end,
-            },
-            {
-                event = "file_opened", -- picking a file from the full window list brings the sidebar back
-                handler = function()
-                    vim.schedule(function()
-                        vim.cmd("Neotree show")
-                    end)
+                    sidebar.on_open(args.winid)
                 end,
             },
         },
@@ -120,7 +112,7 @@ return {
         filesystem = {
             components = { name = root_name_component },
             commands = { open = open_in_main_tab },
-            hijack_netrw_behavior = "open_current", -- a folder opens as a file list filling the window, like Vim's own
+            hijack_netrw_behavior = "disabled", -- oil.lua opens folders
             follow_current_file = { enabled = true }, -- expand folders down to the open file
             use_libuv_file_watcher = true, -- show new, renamed and deleted files right away, also ones Claude makes
             filtered_items = { hide_dotfiles = false, never_show = { ".git" } }, -- show dotfiles, hide the .git folder

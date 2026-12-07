@@ -5,12 +5,6 @@ local group -- made in M.setup, so a reload replaces the autocmds instead of add
 
 -- PARTS, each set up by M.setup
 
--- the sidebar, not a folder's file list filling a window
-local function is_side_panel(win)
-    local state = require("neo-tree.sources.manager").get_state_for_window(win)
-    return state ~= nil and state.current_position ~= "current"
-end
-
 -- the open file's row in the sidebar is highlighted and bold
 -- drawn each time the sidebar is, so it's always on the right row
 local open_file
@@ -109,7 +103,7 @@ local function remember_width()
             for _, win in ipairs(vim.v.event.windows) do
                 local width = vim.api.nvim_win_get_width(win)
                 -- skip full width: the sidebar fills the screen for a moment when last file closes
-                if windows.is_sidebar(win) and is_side_panel(win) and width < vim.o.columns then
+                if windows.is_sidebar(win) and width < vim.o.columns then
                     vim.g.NEOTREE_WIDTH = width -- all caps: nvim saves it on exit
                 end
             end
@@ -131,13 +125,11 @@ function M.setup()
     remember_width()
 end
 
-function M.on_open(win, position)
+function M.on_open(win)
     -- ignore options.lua's scroll margins: scroll the list normally, don't slide sideways on long names
     vim.wo[win].scrolloff = 0
     vim.wo[win].sidescrolloff = 0
-    if position ~= "current" then -- a folder's file list keeps its window's width
-        vim.api.nvim_win_set_width(win, M.width())
-    end
+    vim.api.nvim_win_set_width(win, M.width())
     -- WinEnter came before the window was the sidebar, so style it now
     style_focus_on(win, win == vim.api.nvim_get_current_win())
 end

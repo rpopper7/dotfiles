@@ -1,4 +1,4 @@
--- the right-click menu, with different items for files and the sidebar
+-- the right-click menu, with different items for files, the sidebar and folder lists
 local windows = require("util.windows")
 local M = {}
 
@@ -92,6 +92,28 @@ local sidebar_menu = {
     },
 }
 
+-- oil's folder list is edited like text, so changes wait until Apply
+local function has_changes()
+    return vim.bo.modified
+end
+local folder_menu = {
+    remap = true, -- - runs oil's own action
+    {
+        { "\u{ea7f}", "New File or Folder", run = { n = "o" } }, -- a name ending in / makes a folder
+        { "\u{ea81}", "Delete", run = { n = "dd" } }, -- goes to the Trash once applied
+        { "\u{eaa1}", "Parent Folder", run = { n = "-" } },
+    },
+    {
+        { "\u{eb4b}", "Apply Changes", run = { n = "<Cmd>write<CR>" }, show = has_changes },
+        {
+            "\u{eae2}",
+            "Discard Changes",
+            run = { n = "<Cmd>lua require('oil').discard_all_changes()<CR>" },
+            show = has_changes,
+        },
+    },
+}
+
 -- BUILDING A MENU
 local function keys_for(item, mode)
     for modes, keys in pairs(item.run) do
@@ -130,6 +152,8 @@ vim.api.nvim_create_autocmd("MenuPopup", {
     callback = function(args)
         if windows.is_sidebar() then
             build(sidebar_menu, args.match)
+        elseif vim.bo.filetype == "oil" then
+            build(folder_menu, args.match)
         else
             build(file_menu, args.match)
         end
