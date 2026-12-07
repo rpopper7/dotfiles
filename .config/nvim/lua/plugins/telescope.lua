@@ -8,6 +8,13 @@ return {
         { "<leader>fg", "<Cmd>Telescope live_grep<CR>", desc = "Search text in all files" },
         { "<leader>fb", "<Cmd>Telescope buffers<CR>", desc = "Search open files" },
         { "<leader>fo", "<Cmd>Telescope oldfiles<CR>", desc = "Search recent files" },
+        {
+            "<leader>fp",
+            function()
+                require("util.projects").pick()
+            end,
+            desc = "Search projects", -- recent ones and everything in ~/Dev (util/projects.lua)
+        },
         { "<leader>fh", "<Cmd>Telescope help_tags<CR>", desc = "Search Neovim help" },
     },
 }
