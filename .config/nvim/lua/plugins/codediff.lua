@@ -54,7 +54,8 @@ return {
         })
     end,
     keys = {
-        { "<leader>gd", "<Cmd>GitChanges<CR>", desc = "Show Git changes" },
+        { "<leader>gd", "<Cmd>GitChanges<CR>", desc = "Diff this file" },
+        { "<leader>ga", "<Cmd>CodeDiff<CR>", desc = "Review all changes" }, -- same as d on the dashboard
     },
     opts = {
         highlights = { -- same colors as before (catppuccin.lua)

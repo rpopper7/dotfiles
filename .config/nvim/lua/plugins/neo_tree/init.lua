@@ -50,7 +50,7 @@ return {
     end,
     keys = {
         { "<leader>e", "<Cmd>Neotree toggle<CR>", desc = "File sidebar" },
-        { "<leader>gs", "<Cmd>Neotree git_status<CR>", desc = "Changed files" },
+        { "<leader>gs", "<Cmd>Neotree git_status<CR>", desc = "Changed files in sidebar" },
     },
     opts = {
         close_if_last_window = false, -- neo-tree would quit without asking to save, :q in the sidebar quits instead

@@ -3,16 +3,22 @@ return {
     "folke/which-key.nvim",
     event = "VeryLazy", -- load right after startup
     opts = {
-        preset = "helix", -- small box with rounded corners
+        preset = "helix", -- box with rounded corners
         win = {
             col = 0.5, -- centered
             row = 0.5,
-            title = " Shortcuts ",
-            footer = true, -- the keys pressed so far, like Space > Search
+            width = { min = 60, max = 0.7 }, -- wide enough for 2 or 3 columns instead of one long list
+            padding = { 1, 3 }, -- more room around the edges
+            title = " Shortcuts · Leader key is Space ",
+            footer = true, -- the group you are in, like Search
         },
+        layout = { spacing = 6 }, -- space between the columns
         icons = {
+            separator = "→", -- a thinner arrow between key and label
+            group = "\u{f024b} ", -- a folder icon on items that open more keys, actions have no icon
+
             mappings = false, -- no colored icon on every item
-            keys = { Space = "Space" }, -- the word instead of icon
+            keys = { Space = "" }, -- the title already says the leader is Space, so the bottom shows only the group
         },
         -- while selecting text, the key list waits for a key like space or g
         defer = function(ctx)

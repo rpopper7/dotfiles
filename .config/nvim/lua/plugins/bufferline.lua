@@ -9,6 +9,10 @@ return {
     version = "*",
     dependencies = { "nvim-tree/nvim-web-devicons" },
     event = "VeryLazy",
+    keys = { -- Space b also has Close file (mini_bufremove.lua)
+        { "<leader>bo", "<Cmd>BufferLineCloseOthers<CR>", desc = "Close other files" }, -- asks about unsaved ones
+        { "<leader>bp", "<Cmd>BufferLinePick<CR>", desc = "Pick a file by letter" },
+    },
     opts = {
         options = {
             close_command = close, -- the default closes without asking to save
