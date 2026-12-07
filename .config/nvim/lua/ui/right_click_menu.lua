@@ -31,13 +31,12 @@ end
 -- options for the menu, a divider goes between groups
 -- run gives the keys for each mode (n normal, v selection), show controls visibility
 local file_menu = {
+    -- looking at the code under the cursor
     {
         { "\u{ea9c}", "Go to Definition", run = { n = "<Cmd>lua vim.lsp.buf.definition()<CR>" }, show = has_lsp },
+        { "\u{eb36}", "Find All Uses", run = { n = "<Cmd>Telescope lsp_references<CR>" }, show = has_lsp },
         { "\u{ea74}", "Show Info", run = { n = "<Cmd>lua vim.lsp.buf.hover()<CR>" }, show = has_lsp },
-        { "\u{eb36}", "Find References", run = { n = "<Cmd>Telescope lsp_references<CR>" }, show = has_lsp },
-        { "\u{ea73}", "Rename Symbol", run = { n = "<Cmd>lua vim.lsp.buf.rename()<CR>" }, show = has_lsp },
         { "\u{ea6c}", "Show Problem", run = { n = "<Cmd>lua vim.diagnostic.open_float()<CR>" }, show = on_problem },
-        { "\u{ea61}", "Quick Fix", run = { n = "<Cmd>lua vim.lsp.buf.code_action()<CR>" }, show = on_problem },
         {
             "\u{eb14}",
             "Open Link",
@@ -45,20 +44,17 @@ local file_menu = {
             show = on_link,
         },
     },
+    -- changing the code
     {
+        { "\u{ea61}", "Quick Fix", run = { n = "<Cmd>lua vim.lsp.buf.code_action()<CR>" }, show = on_problem },
         { "\u{eb84}", "Format File", run = { n = "<Cmd>FormatFile<CR>", v = "<Esc><Cmd>FormatFile<CR>" } },
         { "\u{eb85}", "Format Selection", run = { v = ":FormatSelection<CR>" } },
-    },
-    {
-        { "\u{f0190}", "Cut", run = { v = '"+x' } },
-        { "\u{ebcc}", "Copy", run = { v = '"+y' } },
-        { "\u{f014d}", "Paste", run = { n = '"+gP', v = '"+P' } },
-        { "\u{f0486}", "Select All", run = { n = "ggVG", v = "gg0oG$" } },
+        { "\u{ea73}", "Rename Symbol", run = { n = "<Cmd>lua vim.lsp.buf.rename()<CR>" }, show = has_lsp },
     },
     {
         {
             "\u{eb3d}",
-            "Replace in File",
+            "Replace in this File",
             run = {
                 n = "<Cmd>lua require('ui.right_click_menu').replace_in_file()<CR>",
                 v = ":<C-u>lua require('ui.right_click_menu').replace_in_file(true)<CR>",
@@ -67,12 +63,18 @@ local file_menu = {
         },
         {
             "\u{eb3c}",
-            "Find and Replace",
+            "Replace in All Files",
             run = {
                 n = "<Cmd>lua require('grug-far').open({ transient = true })<CR>",
                 v = ":<C-u>lua require('grug-far').with_visual_selection({ transient = true })<CR>",
             },
         },
+    },
+    {
+        { "\u{f0190}", "Cut", run = { v = '"+x' } },
+        { "\u{ebcc}", "Copy", run = { v = '"+y' } },
+        { "\u{f014d}", "Paste", run = { n = '"+gP', v = '"+P' } },
+        { "\u{f0486}", "Select All", run = { n = "ggVG", v = "gg0oG$" } },
     },
     {
         { "\u{eb56}", "Split Right", run = { n = "<Cmd>vsplit<CR>" } },

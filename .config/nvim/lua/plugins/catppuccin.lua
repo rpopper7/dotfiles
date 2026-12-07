@@ -27,6 +27,14 @@ return {
                 Search = { fg = colors.yellow, style = { "bold", "underline" } },
                 CurSearch = { bg = colors.yellow, fg = colors.mantle, style = { "bold", "underline" } },
                 IncSearch = { link = "CurSearch" },
+                -- find and replace panel (grug_far.lua): labels, file names, matches and changes each get a color
+                GrugFarInputLabel = { fg = colors.blue, style = { "bold" } },
+                GrugFarResultsPath = { fg = colors.mauve, style = { "bold" } },
+                GrugFarResultsMatch = { link = "CurSearch" },
+                GrugFarResultsMatchAdded = { link = "GitChangedWordsNew" },
+                GrugFarResultsMatchRemoved = { link = "GitChangedWordsOld" },
+                GrugFarResultsStats = { fg = colors.peach },
+                GrugFarHelpHeaderKey = { fg = colors.peach, style = { "bold" } },
                 -- the dashboard's NEOVIM logo, top row to bottom (snacks.lua)
                 DashboardRainbow1 = { fg = colors.red },
                 DashboardRainbow2 = { fg = colors.peach },
