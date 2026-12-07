@@ -13,7 +13,15 @@ return {
         options = {
             close_command = close, -- the default closes without asking to save
             right_mouse_command = close,
-            offsets = { { filetype = "neo-tree", text = "Files", separator = true } }, -- tabs start right of the sidebar
+            offsets = { -- tabs start right of the sidebar, under the project's folder name
+                {
+                    filetype = "neo-tree",
+                    text = function()
+                        return vim.fn.fnamemodify(vim.fn.getcwd(), ":t")
+                    end,
+                    separator = true,
+                },
+            },
         },
     },
 }

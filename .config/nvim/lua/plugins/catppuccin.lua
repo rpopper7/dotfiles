@@ -27,6 +27,14 @@ return {
                 Search = { fg = colors.yellow, style = { "bold", "underline" } },
                 CurSearch = { bg = colors.yellow, fg = colors.mantle, style = { "bold", "underline" } },
                 IncSearch = { link = "CurSearch" },
+                -- the dashboard's NEOVIM logo, top row to bottom (snacks.lua)
+                DashboardRainbow1 = { fg = colors.red },
+                DashboardRainbow2 = { fg = colors.peach },
+                DashboardRainbow3 = { fg = colors.yellow },
+                DashboardRainbow4 = { fg = colors.green },
+                DashboardRainbow5 = { fg = colors.teal },
+                DashboardRainbow6 = { fg = colors.blue },
+                DashboardRainbow7 = { fg = colors.mauve },
             }
         end,
     },

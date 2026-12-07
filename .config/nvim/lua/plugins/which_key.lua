@@ -5,9 +5,10 @@ return {
     opts = {
         preset = "helix", -- small box with rounded corners
         win = {
-            col = 0, -- bottom left
+            col = 0.5, -- centered
+            row = 0.5,
             title = " Shortcuts ",
-            footer = true, -- the keys pressed so far, like Space > Find
+            footer = true, -- the keys pressed so far, like Space > Search
         },
         icons = {
             mappings = false, -- no colored icon on every item
@@ -19,7 +20,7 @@ return {
         end,
         spec = { -- names for groups of shortcuts
             { "<leader>b", group = "Buffers" },
-            { "<leader>f", group = "Find" },
+            { "<leader>f", group = "Search" },
             { "<leader>g", group = "Git" },
         },
     },

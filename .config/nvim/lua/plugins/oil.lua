@@ -1,18 +1,25 @@
 local windows = require("util.windows")
 
 -- closing the last file leaves an empty page, so show the folder list there instead
-local function empty_page_shows_folder(args)
-    if vim.api.nvim_buf_get_name(args.buf) ~= "" or not windows.is_empty_page(args.buf) then
-        return
+-- or the dashboard (snacks.lua) when Neovim is open at the root of a Git project
+-- runs only after a file closes, so New File's blank page stays
+local function replace_empty_page(args)
+    if not vim.bo[args.buf].buflisted then
+        return -- a plugin's hidden buffer, not a file
     end
     vim.schedule(function()
-        if vim.api.nvim_get_current_buf() ~= args.buf then
+        local buf = vim.api.nvim_get_current_buf()
+        if vim.api.nvim_buf_get_name(buf) ~= "" or not windows.is_empty_page(buf) then
+            return
+        end
+        if vim.uv.fs_stat(vim.fn.getcwd() .. "/.git") then
+            Snacks.dashboard.open({ win = vim.api.nvim_get_current_win(), buf = buf }) -- reuses the empty page
             return
         end
         require("oil").open(vim.fn.getcwd(), nil, function()
             -- the empty page is hidden now, delete it so it leaves the buffer line
-            if vim.api.nvim_buf_is_valid(args.buf) and windows.is_empty_page(args.buf) then
-                pcall(vim.api.nvim_buf_delete, args.buf, {})
+            if vim.api.nvim_buf_is_valid(buf) and windows.is_empty_page(buf) then
+                pcall(vim.api.nvim_buf_delete, buf, {})
             end
         end)
     end)
@@ -72,9 +79,9 @@ return {
     config = function(_, opts)
         require("oil").setup(opts)
         hover_moves_cursor()
-        vim.api.nvim_create_autocmd("BufEnter", {
+        vim.api.nvim_create_autocmd("BufDelete", {
             group = vim.api.nvim_create_augroup("oil_empty_page", {}),
-            callback = empty_page_shows_folder,
+            callback = replace_empty_page,
         })
     end,
 }

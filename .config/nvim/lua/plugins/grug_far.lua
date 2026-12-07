@@ -7,7 +7,7 @@ return {
             function()
                 require("grug-far").open({ transient = true })
             end,
-            desc = "Find and replace",
+            desc = "Search and replace in all files",
         },
     },
     opts = {
