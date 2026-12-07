@@ -1,5 +1,13 @@
 return {
-    -- closes a file but keeps its window open, for closing tabs (file_tabs/controls.lua)
+    -- closes a file but keeps its window open
     "nvim-mini/mini.bufremove",
-    lazy = true, -- loads the first time it's used
+    keys = {
+        {
+            "<leader>bd",
+            function()
+                require("mini.bufremove").delete()
+            end,
+            desc = "Close file, keep split",
+        },
+    },
 }

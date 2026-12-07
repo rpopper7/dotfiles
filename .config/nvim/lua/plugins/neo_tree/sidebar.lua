@@ -5,24 +5,10 @@ local group -- made in M.setup, so a reload replaces the autocmds instead of add
 
 -- PARTS, each set up by M.setup
 
--- open the sidebar when nvim starts on a folder, or a file in a Git repo
--- during VimEnter, so it's on the first screen instead of a moment later
-local function open_on_startup()
-    vim.api.nvim_create_autocmd("VimEnter", {
-        group = group,
-        callback = function()
-            local path = vim.api.nvim_buf_get_name(0)
-            if vim.fn.argc() ~= 1 then
-                return
-            end
-            if vim.fn.isdirectory(path) == 1 then
-                vim.cmd("Neotree focus dir=" .. vim.fn.fnameescape(path))
-            -- resolve: a stowed dotfile like ~/.zshrc links into the repo, but ~ itself isn't one
-            elseif vim.fn.filereadable(path) == 1 and vim.fs.root(vim.fn.resolve(path), ".git") then
-                vim.cmd("Neotree show")
-            end
-        end,
-    })
+-- the sidebar, not a folder's file list filling a window
+local function is_side_panel(win)
+    local state = require("neo-tree.sources.manager").get_state_for_window(win)
+    return state ~= nil and state.current_position ~= "current"
 end
 
 -- the open file's row in the sidebar is highlighted and bold
@@ -63,10 +49,10 @@ local function highlight_open_file()
     })
 end
 
--- the row under the mouse is highlighted
-local function highlight_hovered_row()
-    local ns = vim.api.nvim_create_namespace("neo_tree_hover")
-    local hovered = require("util.mouse").on_hover("neo_tree_hover", function(pos)
+-- the mouse moves the cursor, so hovering and the arrow keys select the same row
+local hovered = function() end -- the sidebar under the mouse and the line, set below
+local function hover_moves_cursor()
+    hovered = require("util.mouse").on_hover("neo_tree_hover", function(pos)
         -- below the list getmousepos still gives the last line, so check that line is where the mouse is
         if
             pos.winid ~= 0
@@ -77,29 +63,23 @@ local function highlight_hovered_row()
             return pos.winid, pos.line
         end
     end, function(win)
-        vim.api.nvim__redraw({ win = win, valid = false }) -- internal, see highlight_open_file
-    end)
-    local hovered_row
-    vim.api.nvim_set_decoration_provider(ns, {
-        on_win = function(_, win)
-            local hovered_win, row = hovered()
-            hovered_row = row
-            return win == hovered_win
-        end,
-        on_line = function(_, _, buf, row)
-            if row + 1 == hovered_row then
-                local opts = { end_row = row + 1, hl_group = "NeoTreeHover", hl_eol = true, ephemeral = true }
-                opts.priority = 4000 -- under the open file's highlight
-                vim.api.nvim_buf_set_extmark(buf, ns, row, 0, opts)
+        vim.schedule(function()
+            if not vim.api.nvim_win_is_valid(win) then
+                return
             end
-        end,
-    })
+            local hovered_win, line = hovered()
+            if win == hovered_win then
+                vim.api.nvim_win_set_cursor(win, { line, 0 })
+            end
+            vim.wo[win][0].cursorline = win == hovered_win or win == vim.api.nvim_get_current_win()
+        end)
+    end)
 end
 
--- while you're in the sidebar its cursor row shows where you are, instead of a text cursor over a letter
+-- while you're in the sidebar or the mouse is over it, its cursor row shows where you are
 -- the row goes when you leave, so it doesn't cover the open file's highlight
 local function style_focus_on(win, focused)
-    vim.wo[win][0].cursorline = focused
+    vim.wo[win][0].cursorline = focused or win == hovered()
     local hidden_cursor = "n-v-sm:NeoTreeHiddenCursor" -- see-through (catppuccin.lua), : commands still show it
     if focused then
         vim.opt.guicursor:append(hidden_cursor)
@@ -129,7 +109,7 @@ local function remember_width()
             for _, win in ipairs(vim.v.event.windows) do
                 local width = vim.api.nvim_win_get_width(win)
                 -- skip full width: the sidebar fills the screen for a moment when last file closes
-                if windows.is_sidebar(win) and width < vim.o.columns then
+                if windows.is_sidebar(win) and is_side_panel(win) and width < vim.o.columns then
                     vim.g.NEOTREE_WIDTH = width -- all caps: nvim saves it on exit
                 end
             end
@@ -145,18 +125,19 @@ end
 
 function M.setup()
     group = vim.api.nvim_create_augroup("neo_tree_sidebar", {})
-    open_on_startup()
     highlight_open_file()
-    highlight_hovered_row()
+    hover_moves_cursor()
     style_focus()
     remember_width()
 end
 
-function M.on_open(win)
+function M.on_open(win, position)
     -- ignore options.lua's scroll margins: scroll the list normally, don't slide sideways on long names
     vim.wo[win].scrolloff = 0
     vim.wo[win].sidescrolloff = 0
-    vim.api.nvim_win_set_width(win, M.width())
+    if position ~= "current" then -- a folder's file list keeps its window's width
+        vim.api.nvim_win_set_width(win, M.width())
+    end
     -- WinEnter came before the window was the sidebar, so style it now
     style_focus_on(win, win == vim.api.nvim_get_current_win())
 end

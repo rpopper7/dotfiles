@@ -4,7 +4,7 @@ local map = vim.keymap.set
 vim.g.mapleader = " "
 
 map("n", "<leader>w", vim.cmd.write, { desc = "Save file" })
-map("n", "<leader>q", vim.cmd.quit, { desc = "Quit" })
+map("n", "<leader>q", vim.cmd.qall, { desc = "Quit Neovim" }) -- asks first if anything is unsaved
 map("n", "<Esc>", "<Cmd>nohlsearch<CR><Esc>", { desc = "Clear search highlights" })
 
 map({ "n", "i", "v" }, "<C-s>", vim.cmd.write, { desc = "Save file" })

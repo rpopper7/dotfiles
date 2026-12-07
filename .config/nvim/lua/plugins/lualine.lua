@@ -17,8 +17,9 @@ return {
     opts = {
         options = {
             theme = "catppuccin-nvim", -- follows the catppuccin flavor
-            globalstatus = true, -- one status bar across the bottom, not one per window
+            globalstatus = false, -- each window has its own status bar, showing its file
         },
+        extensions = { "neo-tree" }, -- the sidebar's status bar shows its folder
         sections = {
             -- search & find-files buttons, then lualine's default right side + plugin update count
             lualine_x = {

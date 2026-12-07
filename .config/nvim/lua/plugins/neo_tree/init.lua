@@ -47,19 +47,26 @@ return {
     lazy = false, -- neo-tree loads its own parts when needed
     init = function()
         sidebar.setup()
-        require("plugins.neo_tree.quit")
     end,
     keys = {
         { "<leader>e", "<Cmd>Neotree toggle<CR>", desc = "File sidebar" },
         { "<leader>gs", "<Cmd>Neotree git_status<CR>", desc = "Changed files" },
     },
     opts = {
-        close_if_last_window = false, -- neo_tree/quit.lua quits instead, asking to save first
+        close_if_last_window = false, -- neo-tree would quit without asking to save, :q in the sidebar quits instead
         event_handlers = {
             {
                 event = "neo_tree_window_after_open",
                 handler = function(args)
-                    sidebar.on_open(args.winid)
+                    sidebar.on_open(args.winid, args.position)
+                end,
+            },
+            {
+                event = "file_opened", -- picking a file from the full window list brings the sidebar back
+                handler = function()
+                    vim.schedule(function()
+                        vim.cmd("Neotree show")
+                    end)
                 end,
             },
         },
@@ -113,6 +120,7 @@ return {
         filesystem = {
             components = { name = root_name_component },
             commands = { open = open_in_main_tab },
+            hijack_netrw_behavior = "open_current", -- a folder opens as a file list filling the window, like Vim's own
             follow_current_file = { enabled = true }, -- expand folders down to the open file
             use_libuv_file_watcher = true, -- show new, renamed and deleted files right away, also ones Claude makes
             filtered_items = { hide_dotfiles = false, never_show = { ".git" } }, -- show dotfiles, hide the .git folder

@@ -1,4 +1,4 @@
--- the right-click menu, with different items for files, the sidebar and tabs
+-- the right-click menu, with different items for files and the sidebar
 local windows = require("util.windows")
 local M = {}
 
@@ -92,15 +92,6 @@ local sidebar_menu = {
     },
 }
 
--- right clicking a file tab, file_tabs/bar.lua passes how to close the tab clicked
-local close_clicked_tab
-local tab_menu = {
-    name = "]TabMenu", -- ] keeps it off the menu bar
-    {
-        { "\u{ea76}", "Close", run = { nvi = "<Cmd>lua require('ui.right_click_menu').close_tab()<CR>" } },
-    },
-}
-
 -- BUILDING A MENU
 local function keys_for(item, mode)
     for modes, keys in pairs(item.run) do
@@ -111,7 +102,7 @@ local function keys_for(item, mode)
 end
 
 local function build(menu, mode)
-    local menu_name = menu.name or "PopUp"
+    local menu_name = "PopUp"
     vim.cmd("silent! aunmenu " .. menu_name)
     local menu_cmd = mode .. (menu.remap and "menu" or "noremenu")
     local first_section = true
@@ -137,10 +128,6 @@ end
 vim.api.nvim_create_autocmd("MenuPopup", {
     group = vim.api.nvim_create_augroup("right_click_menu", {}),
     callback = function(args)
-        if require("ui.file_tabs.controls").mouse_on_tabs(vim.fn.getmousepos()) then
-            vim.cmd("silent! aunmenu PopUp") -- tabs have their own menu, empty one doesn't show
-            return
-        end
         if windows.is_sidebar() then
             build(sidebar_menu, args.match)
         else
@@ -150,19 +137,6 @@ vim.api.nvim_create_autocmd("MenuPopup", {
 })
 
 -- PUBLIC
--- file_tabs/bar.lua calls this on a tab right-click with a function that closes that tab
-function M.open_tab_menu(close)
-    close_clicked_tab = close
-    local mode = vim.fn.mode():sub(1, 1)
-    mode = mode:match("[vV\22]") and "v" or mode == "i" and "i" or "n" -- \22 is Ctrl-V, block selection
-    build(tab_menu, mode)
-    vim.cmd("popup! " .. tab_menu.name) -- ! opens it at the mouse
-end
-
-function M.close_tab()
-    close_clicked_tab()
-end
-
 -- grug-far limited to this file, a \ keeps spaces in the name from splitting it
 function M.replace_in_file(visual)
     local opts = { transient = true, prefills = { paths = (vim.fn.expand("%"):gsub(" ", "\\ ")) } }

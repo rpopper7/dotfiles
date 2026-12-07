@@ -18,6 +18,7 @@ return {
             return ctx.mode == "v" or ctx.mode == "V" or ctx.mode == "<C-V>"
         end,
         spec = { -- names for groups of shortcuts
+            { "<leader>b", group = "Buffers" },
             { "<leader>f", group = "Find" },
             { "<leader>g", group = "Git" },
         },
