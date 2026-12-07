@@ -1,4 +1,5 @@
 -- how the sidebar window looks and acts, on top of neo-tree
+local cursor = require("util.cursor")
 local windows = require("util.windows")
 local M = {}
 local group -- made in M.setup, so a reload replaces the autocmds instead of adding more
@@ -46,16 +47,9 @@ end
 -- the mouse moves the cursor, so hovering and the arrow keys select the same row
 local hovered = function() end -- the sidebar under the mouse and the line, set below
 local function hover_moves_cursor()
-    hovered = require("util.mouse").on_hover("neo_tree_hover", function(pos)
-        -- below the list getmousepos still gives the last line, so check that line is where the mouse is
-        if
-            pos.winid ~= 0
-            and windows.is_sidebar(pos.winid)
-            and pos.line > 0
-            and vim.fn.screenpos(pos.winid, pos.line, 1).row == pos.screenrow
-        then
-            return pos.winid, pos.line
-        end
+    local mouse = require("util.mouse")
+    hovered = mouse.on_hover("neo_tree_hover", function(pos)
+        return mouse.row_under(pos, windows.is_sidebar)
     end, function(win)
         vim.schedule(function()
             if not vim.api.nvim_win_is_valid(win) then
@@ -74,12 +68,7 @@ end
 -- the row goes when you leave, so it doesn't cover the open file's highlight
 local function style_focus_on(win, focused)
     vim.wo[win][0].cursorline = focused or win == hovered()
-    local hidden_cursor = "n-v-sm:NeoTreeHiddenCursor" -- see-through (catppuccin.lua), : commands still show it
-    if focused then
-        vim.opt.guicursor:append(hidden_cursor)
-    else
-        vim.opt.guicursor:remove(hidden_cursor)
-    end
+    cursor.hide(focused)
 end
 local function style_focus()
     vim.api.nvim_create_autocmd({ "WinEnter", "WinLeave" }, {
@@ -112,11 +101,6 @@ local function remember_width()
 end
 
 -- PUBLIC
--- the width you last dragged the sidebar to
-function M.width()
-    return vim.g.NEOTREE_WIDTH or 40
-end
-
 function M.setup()
     group = vim.api.nvim_create_augroup("neo_tree_sidebar", {})
     highlight_open_file()
@@ -129,7 +113,7 @@ function M.on_open(win)
     -- ignore options.lua's scroll margins: scroll the list normally, don't slide sideways on long names
     vim.wo[win].scrolloff = 0
     vim.wo[win].sidescrolloff = 0
-    vim.api.nvim_win_set_width(win, M.width())
+    vim.api.nvim_win_set_width(win, vim.g.NEOTREE_WIDTH or 40) -- the width you last dragged it to
     -- WinEnter came before the window was the sidebar, so style it now
     style_focus_on(win, win == vim.api.nvim_get_current_win())
 end

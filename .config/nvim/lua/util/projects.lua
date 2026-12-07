@@ -7,10 +7,10 @@ local DEV = vim.fn.expand("~/Dev")
 -- Git folders up to 3 levels down, like ~/Dev/Python/comic-formatter, skipping node_modules and hidden folders
 local function dev_projects()
     local found = {}
-    local skip = function(name)
+    local function should_look_inside(name)
         return name ~= "node_modules" and not name:match("^%.")
     end
-    for path, kind in vim.fs.dir(DEV, { depth = 3, skip = skip }) do
+    for path, kind in vim.fs.dir(DEV, { depth = 3, skip = should_look_inside }) do
         local dir = DEV .. "/" .. path
         if kind == "directory" and vim.uv.fs_stat(dir .. "/.git") then
             table.insert(found, dir)
@@ -31,7 +31,7 @@ local function recent_projects()
     return found
 end
 
-function M.open(dir)
+local function open_project(dir)
     vim.fn.chdir(dir)
     local persistence = require("persistence")
     if vim.fn.filereadable(persistence.current()) == 1 then
@@ -65,7 +65,7 @@ function M.pick()
                     local entry = state.get_selected_entry()
                     actions.close(prompt)
                     if entry then
-                        M.open(entry.value)
+                        open_project(entry.value)
                     end
                 end)
                 return true

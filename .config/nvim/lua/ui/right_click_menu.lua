@@ -27,6 +27,11 @@ local function on_disk()
     return vim.fn.filereadable(vim.api.nvim_buf_get_name(0)) == 1
 end
 
+-- an oil folder list with edits not yet applied
+local function has_changes()
+    return vim.bo.modified
+end
+
 -- MENUS
 -- options for the menu, a divider goes between groups
 -- run gives the keys for each mode (n normal, v selection), show controls visibility
@@ -95,9 +100,6 @@ local sidebar_menu = {
 }
 
 -- oil's folder list is edited like text, so changes wait until Apply
-local function has_changes()
-    return vim.bo.modified
-end
 local folder_menu = {
     remap = true, -- - runs oil's own action
     {
@@ -117,14 +119,6 @@ local folder_menu = {
 }
 
 -- BUILDING A MENU
-local function keys_for(item, mode)
-    for modes, keys in pairs(item.run) do
-        if modes:find(mode, 1, true) then
-            return keys
-        end
-    end
-end
-
 local function build(menu, mode)
     local menu_name = "PopUp"
     vim.cmd("silent! aunmenu " .. menu_name)
@@ -132,7 +126,7 @@ local function build(menu, mode)
     local first_section = true
     for i, section in ipairs(menu) do
         local visible = vim.tbl_filter(function(item)
-            return keys_for(item, mode) and (not item.show or item.show())
+            return item.run[mode] and (not item.show or item.show())
         end, section)
         if #visible > 0 then
             if not first_section then
@@ -143,7 +137,7 @@ local function build(menu, mode)
         for _, item in ipairs(visible) do
             local icon, text = item[1], item[2]
             local label = (icon .. "  " .. text):gsub("[ .]", "\\%0") -- menu names escape spaces and dots
-            vim.cmd(menu_cmd .. " " .. menu_name .. "." .. label .. " " .. keys_for(item, mode))
+            vim.cmd(menu_cmd .. " " .. menu_name .. "." .. label .. " " .. item.run[mode])
         end
     end
 end

@@ -1,4 +1,4 @@
--- what kind a window is (a file, the sidebar, a popup) and finding windows
+-- what kind a window is (a file, the sidebar) and finding windows
 -- each function uses the current window or tab when none is given
 local M = {}
 
@@ -20,12 +20,7 @@ function M.is_sidebar(win)
     return buf ~= nil and vim.bo[buf].filetype == "neo-tree"
 end
 
--- a popup or other floating window
-function M.is_popup(win)
-    return vim.api.nvim_win_get_config(win or 0).relative ~= ""
-end
-
--- the empty page from `nvim some-folder` or closing the last file - no tab, no line numbers
+-- the empty page from `nvim some-folder` or closing the last file
 function M.is_empty_page(buf)
     local bo = vim.bo[buf]
     local name = vim.api.nvim_buf_get_name(buf)
@@ -34,7 +29,7 @@ function M.is_empty_page(buf)
         and not bo.modified
         and vim.api.nvim_buf_line_count(buf) == 1
         and vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == ""
-        and (name == "" or vim.fn.isdirectory(name) == 1) -- the folder from `nvim some-folder` before neo-tree takes it
+        and (name == "" or vim.fn.isdirectory(name) == 1) -- the folder from `nvim some-folder` before oil takes it
 end
 
 -- a tab codediff opened, marked in codediff.lua
@@ -46,14 +41,6 @@ end
 -- the file windows in a tab, the current tab if not given
 function M.files(tab)
     return vim.tbl_filter(M.is_file, vim.api.nvim_tabpage_list_wins(tab or 0))
-end
-
--- the current tab's windows except popups and this one
-function M.others(win)
-    win = win or vim.api.nvim_get_current_win()
-    return vim.tbl_filter(function(other)
-        return other ~= win and not M.is_popup(other)
-    end, vim.api.nvim_tabpage_list_wins(0))
 end
 
 return M

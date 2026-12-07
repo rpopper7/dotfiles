@@ -18,7 +18,7 @@ return {
                 NeoTreeGitUntracked = { fg = colors.green }, -- new files green in the sidebar
                 NeoTreeCursorLine = { link = "PmenuSel" }, -- the selected row in the sidebar, oil and the dashboard
                 NeoTreeCurrentFile = { bg = colors.surface1, style = { "bold" } }, -- the open file's row (same file)
-                NeoTreeHiddenCursor = { blend = 100, nocombine = true }, -- see-through: no text cursor in the sidebar
+                HiddenCursor = { blend = 100, nocombine = true }, -- see-through: no text cursor in the sidebar and dashboard
                 -- Git changes: blue changed lines (gitsigns.lua), red old and green new words (codediff.lua)
                 GitSignsChange = { fg = colors.blue },
                 GitChangedWordsOld = { bg = darken(colors.red, 0.4, colors.base) },
@@ -35,20 +35,21 @@ return {
                 GrugFarResultsMatchRemoved = { link = "GitChangedWordsOld" },
                 GrugFarResultsStats = { fg = colors.peach },
                 GrugFarHelpHeaderKey = { fg = colors.peach, style = { "bold" } },
-                DashboardStartupIcon = { fg = colors.yellow }, -- the dashboard's "plugins loaded in" line
+                -- the dashboard (ui/dashboard)
+                DashboardDivider = { fg = colors.surface1 }, -- lines between sections
+                DashboardStartupIcon = { fg = colors.yellow }, -- the "plugins loaded in" line
                 DashboardStartupCount = { fg = colors.yellow, style = { "bold" } },
                 DashboardStartupText = { fg = colors.yellow, style = { "italic" } },
                 DashboardStartupTime = { fg = colors.mauve, style = { "bold" } },
-                DashboardUpdates = { fg = colors.peach },
-                DashboardButtonBorder = { fg = colors.surface2 }, -- the dashboard's ACTIONS buttons
+                DashboardButtonBorder = { fg = colors.surface2 }, -- the ACTIONS buttons
                 DashboardButtonSelected = { fg = colors.mauve, style = { "bold" } },
                 DashboardButtonText = { style = { "bold" } }, -- the selected button's label, keeping its colors
+                DashboardUpdates = { fg = colors.peach }, -- "· 3 updates" beside Plugins
                 DashboardListSelected = { link = "NeoTreeCursorLine" }, -- a selected recent file or project
-                DashboardDivider = { fg = colors.surface1 },
-                DashboardGitTotal = { fg = colors.text, style = { "bold" } }, -- the dashboard's git totals line
+                DashboardGitTotal = { fg = colors.text, style = { "bold" } }, -- the git totals line
                 DashboardGitAdded = { fg = colors.green, style = { "bold" } },
-                DashboardGitRemoved = { fg = colors.red, style = { "bold" } }, -- lines between the dashboard's sections -- "· 3 updates" beside Plugins on the dashboard
-                -- the dashboard's NEOVIM logo, top row to bottom (snacks.lua)
+                DashboardGitRemoved = { fg = colors.red, style = { "bold" } },
+                -- the NEOVIM logo, top row to bottom
                 DashboardRainbow1 = { fg = colors.red },
                 DashboardRainbow2 = { fg = colors.peach },
                 DashboardRainbow3 = { fg = colors.yellow },

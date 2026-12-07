@@ -21,6 +21,6 @@ require("lazy").setup({
     rocks = { enabled = false }, -- no plugins need luarocks
     change_detection = { notify = false }, -- reload plugin files on save without a popup
     performance = {
-        rtp = { disabled_plugins = { "netrwPlugin" } }, -- stop netrw from loading before neo-tree
+        rtp = { disabled_plugins = { "netrwPlugin" } }, -- oil opens folders instead of netrw
     },
 })

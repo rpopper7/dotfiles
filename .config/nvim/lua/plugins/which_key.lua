@@ -16,7 +16,6 @@ return {
         icons = {
             separator = "→", -- a thinner arrow between key and label
             group = "\u{f024b} ", -- a folder icon on items that open more keys, actions have no icon
-
             mappings = false, -- no colored icon on every item
             keys = { Space = "" }, -- the title already says the leader is Space, so the bottom shows only the group
         },

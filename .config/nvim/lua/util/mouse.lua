@@ -1,21 +1,14 @@
--- mouse moves that other files can watch, and whether a click is being handled
+-- mouse moves that other files can watch, and which list row is under the mouse
 local M = {}
 
 vim.o.mousemoveevent = true -- without it Neovim doesn't report moves
 
 local MOUSE_MOVE = vim.keycode("<MouseMove>")
-local CLICK_KEYS = {
-    [vim.keycode("<LeftMouse>")] = true,
-    [vim.keycode("<MiddleMouse>")] = true,
-    [vim.keycode("<RightMouse>")] = true,
-}
 local watchers = {} -- by name, so reloading a file replaces its watcher
-local last_key = ""
 
 -- on_key instead of mapping <MouseMove>: a mapping takes the move from the right-click menu, which then closes
 vim.on_key(function(key)
     if key ~= MOUSE_MOVE then
-        last_key = key
         return
     end
     local pos = vim.fn.getmousepos()
@@ -47,9 +40,17 @@ function M.on_hover(name, find, redraw)
     end
 end
 
--- true while a click is being handled, false for a typed key (double and shift clicks end in the button too)
-function M.clicking()
-    return CLICK_KEYS[last_key:sub(-3)] == true
+-- the window and line when the mouse is over a row of a list window that is_list accepts
+-- below the last row getmousepos still gives the last line, so check that row is where the mouse is
+function M.row_under(pos, is_list)
+    if
+        pos.winid ~= 0
+        and pos.line > 0
+        and is_list(pos.winid)
+        and vim.fn.screenpos(pos.winid, pos.line, 1).row == pos.screenrow
+    then
+        return pos.winid, pos.line
+    end
 end
 
 return M
