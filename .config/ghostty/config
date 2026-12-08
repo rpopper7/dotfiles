@@ -4,7 +4,7 @@
 # LOOK ------
 
 # theme follows the system's light or dark mode
-theme = light:Catppuccin Latte,dark:Catppuccin Mocha
+theme = light:Catppuccin Frappe,dark:Catppuccin Mocha
 # same font as iTerm2
 font-family = "JetBrainsMono Nerd Font"
 cursor-style = bar
