@@ -1,5 +1,5 @@
 -- the dashboard's cells: finding them on screen, the key under the mouse, the selection and moving it
-local shared = require("ui.dashboard.shared")
+local shared = require("plugins.snacks.shared")
 local M = {}
 
 local width, VERSION, WIDTH = shared.width, shared.VERSION, shared.WIDTH

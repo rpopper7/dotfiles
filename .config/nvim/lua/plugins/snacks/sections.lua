@@ -1,6 +1,5 @@
 -- the dashboard's hand-drawn sections: the NEOVIM header, ACTIONS buttons, RECENT FILES and PROJECTS
-local shared = require("ui.dashboard.shared")
-local Row = require("ui.dashboard.row")
+local shared = require("plugins.snacks.shared")
 local M = {}
 
 local WIDTH, COLUMN, width = shared.WIDTH, shared.COLUMN, shared.width
@@ -8,6 +7,46 @@ local WIDTH, COLUMN, width = shared.WIDTH, shared.COLUMN, shared.width
 -- shortened with … when too wide
 local function fit(text, max)
     return width(text) > max and vim.fn.strcharpart(text, 0, max - 1) .. "…" or text
+end
+
+-- ROW
+-- a line of text built piece by piece, remembering where each cell starts and ends
+local Row = {}
+Row.__index = Row
+
+function Row.new()
+    return setmetatable({ chunks = {}, bytes = 0, cols = 0, cells = {} }, Row)
+end
+
+function Row:add(text, hl)
+    table.insert(self.chunks, { text, hl = hl })
+    self.bytes, self.cols = self.bytes + #text, self.cols + width(text)
+    return self
+end
+
+-- paint is how the cell looks when selected: "edge" and "sides" for button borders, "fill" for list rows
+function Row:cell(key, paint, build)
+    local from, cols = self.bytes, self.cols
+    build(self)
+    if key then
+        table.insert(
+            self.cells,
+            { key = key, paint = paint, from = from, to = self.bytes, left = cols + 1, right = self.cols }
+        )
+    end
+    return self
+end
+
+function Row:pad_to(cols)
+    return self:add((" "):rep(math.max(cols - self.cols, 0)))
+end
+
+-- the row as a snacks item, keeping its plain text to find it on screen later
+function Row:item()
+    self.text = table.concat(vim.tbl_map(function(chunk)
+        return chunk[1]
+    end, self.chunks))
+    return { text = self.chunks }
 end
 
 -- HEADER
@@ -39,7 +78,7 @@ function M.header()
     end
     rows[#rows].padding = 1
 
-    local startup = Snacks.dashboard.sections.startup().text -- snacks' numbers: { words, loaded/count, words, time }
+    local startup = require("snacks").dashboard.sections.startup().text -- snacks' numbers: { words, loaded/count, words, time }
     local text = rainbow_line()
     vim.list_extend(text, {
         { "  " .. shared.VERSION, hl = "DashboardRainbow7" },
@@ -92,9 +131,9 @@ local function heading(icon, title)
 end
 
 function M.menu()
-    -- no Quit button, but q still quits from here (asks first about unsaved files)
-    local part = { rows = {}, grid = {}, actions = { q = ":qa" } }
+    local part = { rows = {}, grid = {}, actions = {} }
     shared.menu = part
+    part.actions.q = ":qa" -- no Quit button, but q still quits from here (asks first about unsaved files)
     local updates = #require("lazy.manage.checker").updated
     local inner, border = COLUMN - 2, "DashboardButtonBorder"
     local section = heading("✦ ", "ACTIONS")
@@ -135,8 +174,9 @@ function M.lists()
     local function items(gen)
         return type(gen) == "function" and gen() or gen
     end
-    local files = items(Snacks.dashboard.sections.recent_files({ cwd = true, limit = 5 }))
-    local projects = items(Snacks.dashboard.sections.projects({ limit = 5 }))
+    local snacks = require("snacks")
+    local files = items(snacks.dashboard.sections.recent_files({ cwd = true, limit = 5 }))
+    local projects = items(snacks.dashboard.sections.projects({ limit = 5 }))
     local fake_dashboard = { -- a project's action opens its session through the dashboard it gets
         action = function(_, action)
             shared.run(action)

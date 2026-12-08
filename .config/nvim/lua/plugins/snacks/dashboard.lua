@@ -1,8 +1,8 @@
 -- the dashboard's sections for snacks, and its mouse, cursor and selection handling
 local cursor = require("util.cursor")
-local grid = require("ui.dashboard.grid")
-local sections = require("ui.dashboard.sections")
-local shared = require("ui.dashboard.shared")
+local grid = require("plugins.snacks.grid")
+local sections = require("plugins.snacks.sections")
+local shared = require("plugins.snacks.shared")
 local M = {}
 
 M.WIDTH = shared.WIDTH
@@ -12,7 +12,7 @@ M.sections = {
     sections.divider,
     sections.lists,
     sections.divider,
-    require("ui.dashboard.git_status"),
+    require("plugins.snacks.git_status"),
 }
 
 -- clicking a cell or a line presses its key
@@ -90,6 +90,8 @@ end
 
 local function on_open()
     local buf = vim.api.nvim_get_current_buf()
+    -- a click acts when you let go, so pressing doesn't move the cursor and highlight the row under it
+    vim.keymap.set("n", "<LeftMouse>", "<Nop>", { buffer = buf, desc = "Wait for the click to let go" })
     vim.keymap.set("n", "<LeftRelease>", click_item, { buffer = buf, desc = "Open clicked item" })
     hide_cursor_on(buf)
     shared.selected = "n" -- start on New File

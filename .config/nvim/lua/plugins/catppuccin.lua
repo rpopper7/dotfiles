@@ -17,6 +17,7 @@ return {
                 LineNr = { fg = colors.overlay1 },
                 NeoTreeGitUntracked = { fg = colors.green }, -- new files green in the sidebar
                 NeoTreeCursorLine = { link = "PmenuSel" }, -- the selected row in the sidebar, oil and the dashboard
+                TelescopeSelection = { link = "NeoTreeCursorLine" }, -- and in search popups
                 NeoTreeCurrentFile = { bg = colors.surface1, style = { "bold" } }, -- the open file's row (same file)
                 HiddenCursor = { blend = 100, nocombine = true }, -- see-through: no text cursor in the sidebar and dashboard
                 -- Git changes: blue changed lines (gitsigns.lua), red old and green new words (codediff.lua)
@@ -35,7 +36,7 @@ return {
                 GrugFarResultsMatchRemoved = { link = "GitChangedWordsOld" },
                 GrugFarResultsStats = { fg = colors.peach },
                 GrugFarHelpHeaderKey = { fg = colors.peach, style = { "bold" } },
-                -- the dashboard (ui/dashboard)
+                -- the dashboard (snacks)
                 DashboardDivider = { fg = colors.surface1 }, -- lines between sections
                 DashboardStartupIcon = { fg = colors.yellow }, -- the "plugins loaded in" line
                 DashboardStartupCount = { fg = colors.yellow, style = { "bold" } },

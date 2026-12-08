@@ -2,7 +2,7 @@
 -- built from git's numbers instead of a terminal box, so the colors and order are ours
 -- each file opens its diff (:GitChanges in codediff.lua), d on the title reviews them all
 return function()
-    local root = Snacks.git.get_root()
+    local root = require("snacks").git.get_root()
     if not root then
         return nil
     end

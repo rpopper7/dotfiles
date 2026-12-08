@@ -1,4 +1,4 @@
-local dashboard = require("ui.dashboard")
+local dashboard = require("plugins.snacks.dashboard")
 
 return {
     -- the start screen for `nvim` with no file, only the dashboard part of snacks is turned on
@@ -12,7 +12,7 @@ return {
                 if vim.bo.filetype == "snacks_dashboard" then
                     return -- already there, and opening a second one on top errors
                 end
-                Snacks.dashboard.open({ win = vim.api.nvim_get_current_win() }) -- in this window, not a popup
+                require("snacks").dashboard.open({ win = vim.api.nvim_get_current_win() }) -- in this window, not a popup
             end,
             desc = "Home screen",
         },

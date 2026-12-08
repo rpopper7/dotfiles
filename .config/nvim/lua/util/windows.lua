@@ -1,5 +1,5 @@
 -- what kind a window is (a file, the sidebar) and finding windows
--- each function uses the current window or tab when none is given
+-- each function uses the current window, buffer or tab when none is given
 local M = {}
 
 -- nil once the window has closed
@@ -20,8 +20,9 @@ function M.is_sidebar(win)
     return buf ~= nil and vim.bo[buf].filetype == "neo-tree"
 end
 
--- the empty page from `nvim some-folder` or closing the last file
+-- the blank page from `nvim some-folder`, closing the last file or New File, until you type in it
 function M.is_empty_page(buf)
+    buf = buf or 0
     local bo = vim.bo[buf]
     local name = vim.api.nvim_buf_get_name(buf)
     return bo.buflisted -- plugins' hidden buffers are unlisted
@@ -38,7 +39,7 @@ function M.is_diff_tab(tab)
 end
 
 -- FINDING WINDOWS
--- the file windows in a tab, the current tab if not given
+-- the file windows in a tab
 function M.files(tab)
     return vim.tbl_filter(M.is_file, vim.api.nvim_tabpage_list_wins(tab or 0))
 end

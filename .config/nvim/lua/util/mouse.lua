@@ -27,13 +27,17 @@ function M.on_hover(name, find, redraw)
         if win == hovered_win and item == hovered_item then
             return
         end
-        local left_win = hovered_win
+        local previous_win = hovered_win
         hovered_win, hovered_item = win, item
-        for _, changed_win in pairs({ left_win, win }) do -- pairs skips a nil one
-            if vim.api.nvim_win_is_valid(changed_win) then
+        local function redraw_if_open(changed_win)
+            if changed_win and vim.api.nvim_win_is_valid(changed_win) then
                 redraw(changed_win)
             end
         end
+        if previous_win ~= win then
+            redraw_if_open(previous_win)
+        end
+        redraw_if_open(win)
     end
     return function()
         return hovered_win, hovered_item
