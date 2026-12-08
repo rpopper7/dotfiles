@@ -1,8 +1,9 @@
--- the right-click menu, with different items for files, the sidebar and tabs
+-- the right-click menu, with different items for files, the sidebar and folder lists
 local windows = require("util.windows")
 local M = {}
 
 vim.cmd("autocmd! nvim.popupmenu") -- turn off Neovim's own right-click menu (:h vim_diff)
+vim.keymap.set("i", "<RightMouse>", "<Esc><RightMouse>", { desc = "Right-click leaves typing first" })
 
 -- WHEN ITEMS SHOW
 local function has_lsp()
@@ -26,17 +27,21 @@ local function on_disk()
     return vim.fn.filereadable(vim.api.nvim_buf_get_name(0)) == 1
 end
 
+-- an oil folder list with edits not yet applied
+local function has_changes()
+    return vim.bo.modified
+end
+
 -- MENUS
 -- options for the menu, a divider goes between groups
 -- run gives the keys for each mode (n normal, v selection), show controls visibility
 local file_menu = {
+    -- looking at the code under the cursor
     {
         { "\u{ea9c}", "Go to Definition", run = { n = "<Cmd>lua vim.lsp.buf.definition()<CR>" }, show = has_lsp },
+        { "\u{eb36}", "Find All Uses", run = { n = "<Cmd>Telescope lsp_references<CR>" }, show = has_lsp },
         { "\u{ea74}", "Show Info", run = { n = "<Cmd>lua vim.lsp.buf.hover()<CR>" }, show = has_lsp },
-        { "\u{eb36}", "Find References", run = { n = "<Cmd>Telescope lsp_references<CR>" }, show = has_lsp },
-        { "\u{ea73}", "Rename Symbol", run = { n = "<Cmd>lua vim.lsp.buf.rename()<CR>" }, show = has_lsp },
         { "\u{ea6c}", "Show Problem", run = { n = "<Cmd>lua vim.diagnostic.open_float()<CR>" }, show = on_problem },
-        { "\u{ea61}", "Quick Fix", run = { n = "<Cmd>lua vim.lsp.buf.code_action()<CR>" }, show = on_problem },
         {
             "\u{eb14}",
             "Open Link",
@@ -44,20 +49,17 @@ local file_menu = {
             show = on_link,
         },
     },
+    -- changing the code
     {
+        { "\u{ea61}", "Quick Fix", run = { n = "<Cmd>lua vim.lsp.buf.code_action()<CR>" }, show = on_problem },
         { "\u{eb84}", "Format File", run = { n = "<Cmd>FormatFile<CR>", v = "<Esc><Cmd>FormatFile<CR>" } },
         { "\u{eb85}", "Format Selection", run = { v = ":FormatSelection<CR>" } },
-    },
-    {
-        { "\u{f0190}", "Cut", run = { v = '"+x' } },
-        { "\u{ebcc}", "Copy", run = { v = '"+y' } },
-        { "\u{f014d}", "Paste", run = { n = '"+gP', v = '"+P' } },
-        { "\u{f0486}", "Select All", run = { n = "ggVG", v = "gg0oG$" } },
+        { "\u{ea73}", "Rename Symbol", run = { n = "<Cmd>lua vim.lsp.buf.rename()<CR>" }, show = has_lsp },
     },
     {
         {
             "\u{eb3d}",
-            "Replace in File",
+            "Replace in this File",
             run = {
                 n = "<Cmd>lua require('ui.right_click_menu').replace_in_file()<CR>",
                 v = ":<C-u>lua require('ui.right_click_menu').replace_in_file(true)<CR>",
@@ -66,12 +68,18 @@ local file_menu = {
         },
         {
             "\u{eb3c}",
-            "Find and Replace",
+            "Replace in All Files",
             run = {
                 n = "<Cmd>lua require('grug-far').open({ transient = true })<CR>",
                 v = ":<C-u>lua require('grug-far').with_visual_selection({ transient = true })<CR>",
             },
         },
+    },
+    {
+        { "\u{f0190}", "Cut", run = { v = '"+x' } },
+        { "\u{ebcc}", "Copy", run = { v = '"+y' } },
+        { "\u{f014d}", "Paste", run = { n = '"+gP', v = '"+P' } },
+        { "\u{f0486}", "Select All", run = { n = "ggVG", v = "gg0oG$" } },
     },
     {
         { "\u{eb56}", "Split Right", run = { n = "<Cmd>vsplit<CR>" } },
@@ -91,35 +99,34 @@ local sidebar_menu = {
     },
 }
 
--- right clicking a file tab, file_tabs/bar.lua passes how to close the tab clicked
-local close_clicked_tab
-local tab_menu = {
-    name = "]TabMenu", -- ] keeps it off the menu bar
+-- oil's folder list is edited like text, so changes wait until Apply
+local folder_menu = {
+    remap = true, -- - runs oil's own action
     {
-        { "\u{ea76}", "Close", run = { nvi = "<Cmd>lua require('ui.right_click_menu').close_tab()<CR>" } },
+        { "\u{ea7f}", "New File or Folder", run = { n = "o" } }, -- a name ending in / makes a folder
+        { "\u{ea81}", "Delete", run = { n = "dd" } }, -- goes to the Trash once applied
+        { "\u{eaa1}", "Parent Folder", run = { n = "-" } },
+    },
+    {
+        { "\u{eb4b}", "Apply Changes", run = { n = "<Cmd>write<CR>" }, show = has_changes },
+        {
+            "\u{eae2}",
+            "Discard Changes",
+            run = { n = "<Cmd>lua require('oil').discard_all_changes()<CR>" },
+            show = has_changes,
+        },
     },
 }
 
 -- BUILDING A MENU
--- runs before each item so file_mouse.lua knows the click picked an item
-local MARK_CHOSEN = "<Cmd>lua require('ui.file_mouse').menu_item_chosen()<CR>"
-
-local function keys_for(item, mode)
-    for modes, keys in pairs(item.run) do
-        if modes:find(mode, 1, true) then
-            return keys
-        end
-    end
-end
-
 local function build(menu, mode)
-    local menu_name = menu.name or "PopUp"
+    local menu_name = "PopUp"
     vim.cmd("silent! aunmenu " .. menu_name)
     local menu_cmd = mode .. (menu.remap and "menu" or "noremenu")
     local first_section = true
     for i, section in ipairs(menu) do
         local visible = vim.tbl_filter(function(item)
-            return keys_for(item, mode) and (not item.show or item.show())
+            return item.run[mode] and (not item.show or item.show())
         end, section)
         if #visible > 0 then
             if not first_section then
@@ -130,7 +137,7 @@ local function build(menu, mode)
         for _, item in ipairs(visible) do
             local icon, text = item[1], item[2]
             local label = (icon .. "  " .. text):gsub("[ .]", "\\%0") -- menu names escape spaces and dots
-            vim.cmd(menu_cmd .. " " .. menu_name .. "." .. label .. " " .. MARK_CHOSEN .. keys_for(item, mode))
+            vim.cmd(menu_cmd .. " " .. menu_name .. "." .. label .. " " .. item.run[mode])
         end
     end
 end
@@ -139,12 +146,10 @@ end
 vim.api.nvim_create_autocmd("MenuPopup", {
     group = vim.api.nvim_create_augroup("right_click_menu", {}),
     callback = function(args)
-        if require("ui.file_tabs.controls").mouse_on_tabs(vim.fn.getmousepos()) then
-            vim.cmd("silent! aunmenu PopUp") -- tabs have their own menu, empty one doesn't show
-            return
-        end
         if windows.is_sidebar() then
             build(sidebar_menu, args.match)
+        elseif vim.bo.filetype == "oil" then
+            build(folder_menu, args.match)
         else
             build(file_menu, args.match)
         end
@@ -152,19 +157,6 @@ vim.api.nvim_create_autocmd("MenuPopup", {
 })
 
 -- PUBLIC
--- file_tabs/bar.lua calls this on a tab right-click with a function that closes that tab
-function M.open_tab_menu(close)
-    close_clicked_tab = close
-    local mode = vim.fn.mode():sub(1, 1)
-    mode = mode:match("[vV\22]") and "v" or mode == "i" and "i" or "n" -- \22 is Ctrl-V, block selection
-    build(tab_menu, mode)
-    vim.cmd("popup! " .. tab_menu.name) -- ! opens it at the mouse
-end
-
-function M.close_tab()
-    close_clicked_tab()
-end
-
 -- grug-far limited to this file, a \ keeps spaces in the name from splitting it
 function M.replace_in_file(visual)
     local opts = { transient = true, prefills = { paths = (vim.fn.expand("%"):gsub(" ", "\\ ")) } }

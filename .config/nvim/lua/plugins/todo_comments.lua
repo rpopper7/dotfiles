@@ -11,7 +11,7 @@ return {
     dependencies = { "nvim-lua/plenary.nvim" },
     event = "VeryLazy", -- load right after startup
     keys = {
-        { "<leader>ft", "<Cmd>TodoTelescope<CR>", desc = "Find TODOs" },
+        { "<leader>ft", "<Cmd>TodoTelescope<CR>", desc = "Search TODOs" },
     },
     opts = {},
     config = function(_, opts)

@@ -6,6 +6,8 @@ vim.o.undofile = true -- keep undo history after closing a file
 vim.o.swapfile = false
 vim.o.updatetime = 250 -- plugins waiting for the cursor to rest (CursorHold) run sooner (default 4000ms)
 vim.o.confirm = true -- :q and :bd ask to save instead of failing
+vim.o.splitright = true -- new side-by-side splits open on the right
+vim.o.splitbelow = true -- new stacked splits open below
 
 -- INDENTATION
 vim.o.expandtab = true -- spaces, not tabs

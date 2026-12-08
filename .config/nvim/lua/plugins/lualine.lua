@@ -1,15 +1,3 @@
--- a clickable icon that runs a command
-local function button(icon, command)
-    return {
-        function()
-            return icon
-        end,
-        on_click = function()
-            vim.cmd(command)
-        end,
-    }
-end
-
 return {
     -- status bar at the bottom of the screen
     "nvim-lualine/lualine.nvim",
@@ -17,13 +5,13 @@ return {
     opts = {
         options = {
             theme = "catppuccin-nvim", -- follows the catppuccin flavor
-            globalstatus = true, -- one status bar across the bottom, not one per window
+            globalstatus = false, -- each window has its own status bar, showing its file
         },
+        extensions = { "neo-tree", "oil" }, -- the sidebar and folder lists show their folder in the status bar
         sections = {
-            -- search & find-files buttons, then lualine's default right side + plugin update count
+            lualine_c = { { "filename", path = 1 } }, -- the path inside the project, like app/login/page.tsx
+            -- plugin update count, file type
             lualine_x = {
-                button("\u{ea6d}", "Telescope live_grep"),
-                button("\u{ea94}", "Telescope find_files"),
                 {
                     require("lazy.status").updates,
                     cond = require("lazy.status").has_updates,
@@ -31,10 +19,12 @@ return {
                         return { fg = require("catppuccin.palettes").get_palette().peach }
                     end,
                 },
-                "encoding",
-                "fileformat",
                 "filetype",
             },
+        },
+        inactive_sections = { -- the other splits
+            lualine_c = { { "filename", path = 1 } },
+            lualine_x = { "location" },
         },
     },
     config = function(_, opts)
