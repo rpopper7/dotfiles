@@ -1,13 +1,9 @@
 # .zshrc: runs for every interactive shell; prompt, plugins, aliases, functions
 
-# Powerlevel10k instant prompt; keep near the top (anything that asks for input goes above it)
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
-  source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
-fi
-
-# Prompt theme (settings in ~/.p10k.zsh)
-source $HOMEBREW_PREFIX/share/powerlevel10k/powerlevel10k.zsh-theme
-[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+# History: bigger, shared between tabs and splits, no repeats; autosuggestions draws from it
+HISTSIZE=50000
+SAVEHIST=50000
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE
 
 # Inline suggestions from history while typing
 source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
@@ -51,7 +47,7 @@ bindkey -e
 
 # Aliases
 alias ls='ls -a --color'
-alias la='ls -ls'
+alias la='ls -l' # long list; the ls alias already adds -a
 alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
@@ -62,6 +58,9 @@ alias gl='git log --oneline --decorate --color'
 alias gd='git diff'
 alias push='git push'
 alias pull='git pull'
+
+# Prompt (settings in ~/.config/starship.toml)
+eval "$(starship init zsh)"
 
 # Command highlighting (valid green, invalid red); must be sourced last
 source $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

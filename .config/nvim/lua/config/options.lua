@@ -8,6 +8,7 @@ vim.o.updatetime = 250 -- plugins waiting for the cursor to rest (CursorHold) ru
 vim.o.confirm = true -- :q and :bd ask to save instead of failing
 vim.o.splitright = true -- new side-by-side splits open on the right
 vim.o.splitbelow = true -- new stacked splits open below
+vim.o.showtabline = 2 -- tab row from the start, so the dashboard doesn't jump when bufferline loads
 
 -- INDENTATION
 vim.o.expandtab = true -- spaces, not tabs

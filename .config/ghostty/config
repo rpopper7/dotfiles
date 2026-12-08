@@ -1,0 +1,33 @@
+# Ghostty settings, reload with Cmd+Shift+,
+# comments need their own line, Ghostty reads a comment after a value as part of the value
+
+# LOOK ------
+
+# theme follows the system's light or dark mode
+theme = light:Catppuccin Latte,dark:Catppuccin Mocha
+# same font as iTerm2
+font-family = "JetBrainsMono Nerd Font"
+cursor-style = bar
+# a little see-through
+background-opacity = 0.95
+background-blur = 20
+# dims the split you're not in
+unfocused-split-opacity = 0.85
+
+# WINDOW ------
+macos-titlebar-style = tabs
+# even padding on all sides
+window-padding-x = 10
+window-padding-y = 8
+window-padding-balance = true
+# reopens windows and tabs after quitting
+window-save-state = always
+
+# MOUSE -----
+copy-on-select = clipboard
+mouse-hide-while-typing = true
+
+# NOTIFICATIONS -----
+# a long command finishing in another window sends a Mac notification
+notify-on-command-finish = unfocused
+notify-on-command-finish-action = notify
