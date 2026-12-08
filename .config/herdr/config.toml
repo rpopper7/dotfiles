@@ -3,6 +3,9 @@ onboarding = false
 [theme]
 # use Ghostty's colors, so light and dark mode match automatically
 name = "terminal"
+# highlighted rows in the sidebar use the same shade as Neovim's selected rows (catppuccin mocha surface0)
+[theme.custom]
+active_row_bg = "#313244"
 
 [ui]
 # a shape per agent state instead of colored dots
@@ -17,6 +20,10 @@ rows = [
     ["terminal_title"],
     ["state_icon", { token = "workspace", dim = true }, { token = "tab", dim = true }],
 ]
+
+[ui.sidebar.spaces]
+# one line: state symbol, project, git branch in blue, commits ahead or behind GitHub (only when there are some)
+rows = [["state_icon", "workspace", { token = "branch", fg = "#89b4fa" }, "git_status"]]
 
 [keys]
 # Cmd+D splits right, Cmd+Shift+D splits down, the Ctrl+B keys still work too
