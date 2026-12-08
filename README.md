@@ -38,10 +38,7 @@ My macOS dotfiles, linked into `~` with [GNU Stow](https://www.gnu.org/software/
    ```
 9. **beets:** install with uv using the command in the iCloud `All Devices Sync/Music/README.md`.
 10. **Other apps:** anything not in the Brewfile, from its website or the App Store.
-11. **iTerm2 settings** (stored outside this repo, so set them by hand):
-    - Settings → Pointer → Bindings: remove **Right button single click → Open Context Menu**, so
-      right-click reaches Neovim's menu.
-12. **Open `nvim` once.** Plugins, language servers and Treesitter parsers install themselves; give it
+11. **Open `nvim` once.** Plugins, language servers and Treesitter parsers install themselves; give it
     a minute.
 
 ## How tracking works

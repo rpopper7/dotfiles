@@ -4,6 +4,7 @@
 brew "chromaprint" # fpcalc, for beets' chroma plugin
 brew "gh"
 brew "git"
+brew "herdr" # agent workspace: panes, tabs, agent status
 brew "neovim"
 brew "ripgrep" # fast search, used by Neovim's search and grug-far
 brew "starship" # the prompt, settings in .config/starship.toml
