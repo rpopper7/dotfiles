@@ -54,6 +54,7 @@ return {
     },
     opts = {
         close_if_last_window = false, -- neo-tree would quit without asking to save, :q in the sidebar quits instead
+        trash = vim.fn.has("mac") == 1 and { command = { "trash" } } or nil, -- macOS's trash doesn't accept the -- neo-tree adds
         event_handlers = {
             {
                 event = "neo_tree_window_after_open",
