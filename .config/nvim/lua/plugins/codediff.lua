@@ -36,7 +36,7 @@ local function git_changes(cmd)
 end
 
 return {
-    -- side-by-side Git diff that highlights changed words, opened from the Git tab in neo_tree/init.lua
+    -- side-by-side Git diff that highlights changed words, opened from the Git tab in neo_tree.lua
     "esmuellert/codediff.nvim",
     cmd = "CodeDiff",
     init = function()

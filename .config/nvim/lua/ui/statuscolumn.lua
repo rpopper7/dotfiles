@@ -13,6 +13,18 @@ end, function(win)
     vim.api.nvim__redraw({ win = win, statuscolumn = true })
 end)
 
+-- the blank page from `nvim some-folder`, closing the last file or New File, until you type in it
+local function is_empty_page(buf)
+    local bo = vim.bo[buf]
+    local name = vim.api.nvim_buf_get_name(buf)
+    return bo.buflisted -- plugins' hidden buffers are unlisted
+        and bo.buftype == ""
+        and not bo.modified
+        and vim.api.nvim_buf_line_count(buf) == 1
+        and vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == ""
+        and (name == "" or vim.fn.isdirectory(name) == 1) -- the folder from `nvim some-folder` before oil takes it
+end
+
 local function git_bar(buf, lnum) -- 1 cell wide
     if not package.loaded.gitsigns then
         return " " -- loads when a file opens
@@ -46,7 +58,7 @@ function M.draw()
     if vim.bo[buf].buftype ~= "" and not diff_old_side then
         return "" -- sidebar, help, terminal...
     end
-    if windows.is_empty_page(buf) then
+    if is_empty_page(buf) then
         return "" -- blank until you type in it
     end
     local arrow = " " -- only on the real line, not codediff's old lines drawn above it or wrapped rows

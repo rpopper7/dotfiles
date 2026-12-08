@@ -1,20 +1,13 @@
 -- the mouse moves the cursor, so hovering and the arrow keys select the same row
 -- only while not typing, so a rename in progress keeps its cursor
 local function hover_moves_cursor()
-    local hovered
-    local mouse = require("util.mouse")
-    hovered = mouse.on_hover("oil_hover", function(pos)
-        return mouse.row_under(pos, function(win)
-            return vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "oil"
-        end)
-    end, function(win)
-        vim.schedule(function()
-            local hovered_win, line = hovered()
-            local typing = win == vim.api.nvim_get_current_win() and vim.api.nvim_get_mode().mode ~= "n"
-            if win == hovered_win and vim.api.nvim_win_is_valid(win) and not typing then
-                vim.api.nvim_win_set_cursor(win, { line, 0 })
-            end
-        end)
+    require("util.mouse").hover_selects_row("oil_hover", function(win)
+        return vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "oil"
+    end, function(win, line)
+        local typing = win == vim.api.nvim_get_current_win() and vim.api.nvim_get_mode().mode ~= "n"
+        if line and not typing then
+            vim.api.nvim_win_set_cursor(win, { line, 0 })
+        end
     end)
 end
 

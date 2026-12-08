@@ -193,7 +193,7 @@ function M.lists()
     head:pad_to(WIDTH)
     part.actions.r = ":Telescope oldfiles"
     part.actions.o = function()
-        require("util.projects").pick() -- recent ones and everything in ~/Dev
+        require("ui.projects").pick() -- recent ones and everything in ~/Dev
     end
     local section = { padding = 1, head:item() }
     table.insert(part.rows, head)
