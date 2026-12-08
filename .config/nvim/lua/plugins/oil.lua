@@ -14,7 +14,7 @@ end
 return {
     -- folders as lists you edit like text, then :w to apply the changes
     "stevearc/oil.nvim",
-    dependencies = { "nvim-tree/nvim-web-devicons" }, -- file icons
+    dependencies = { "nvim-mini/mini.icons" }, -- file icons
     lazy = false, -- handles `nvim some-folder`, oil's README advises against lazy loading
     keys = {
         { "-", "<Cmd>Oil<CR>", desc = "Show this file's folder" },

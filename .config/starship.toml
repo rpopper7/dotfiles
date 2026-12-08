@@ -1,0 +1,56 @@
+# Starship prompt, one line
+"$schema" = "https://starship.rs/config-schema.json"
+
+# no blank line between commands
+add_newline = false
+
+# left: OS icon, folder, git, ❯
+format = "$os$directory$git_branch$git_state$git_status$character"
+# right: error code and time of the last command, background jobs, Node version
+right_format = "$status$cmd_duration$jobs$nodejs"
+
+# Apple icon on Mac, Windows icon on PC
+[os]
+disabled = false
+format = "[$symbol]($style)"
+style = "white"
+
+[os.symbols]
+Macos = "\uf179 "
+Windows = "\uf17a "
+
+# ~/dotfiles, not just dotfiles
+[directory]
+format = "[\uf07c $path]($style)[$read_only]($read_only_style) "
+style = "bold purple"
+truncate_to_repo = false
+
+[git_branch]
+format = "[$symbol$branch]($style) "
+symbol = "\uf126 "
+style = "green"
+
+# counts with a color each, like !6 ?2
+[git_status]
+format = "($all_status$ahead_behind)"
+modified = "[!$count](yellow) "
+untracked = "[?$count](blue) "
+staged = "[+$count](green) "
+deleted = "[-$count](red) "
+renamed = "[»$count](yellow) "
+conflicted = "[~$count](red) "
+stashed = "[*$count](green) "
+ahead = "[⇡$count](green) "
+behind = "[⇣$count](green) "
+
+# off by default
+[status]
+disabled = false
+format = "[✘$status]($style) "
+
+[cmd_duration]
+format = "[\uf252 $duration]($style) "
+style = "white"
+
+[nodejs]
+format = "[$symbol$version]($style) "

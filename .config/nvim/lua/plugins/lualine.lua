@@ -1,7 +1,7 @@
 return {
     -- status bar at the bottom of the screen
     "nvim-lualine/lualine.nvim",
-    dependencies = { "nvim-tree/nvim-web-devicons" }, -- file type icons
+    dependencies = { "nvim-mini/mini.icons" }, -- file type icons
     opts = {
         options = {
             theme = "catppuccin-nvim", -- follows the catppuccin flavor

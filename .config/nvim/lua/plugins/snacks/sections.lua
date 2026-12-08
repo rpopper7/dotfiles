@@ -136,7 +136,7 @@ function M.menu()
     part.actions.q = ":qa" -- no Quit button, but q still quits from here (asks first about unsaved files)
     local updates = #require("lazy.manage.checker").updated
     local inner, border = COLUMN - 2, "DashboardButtonBorder"
-    local section = heading("✦ ", "ACTIONS")
+    local section = heading("\u{f0ae2} ", "ACTIONS")
     section.padding = 1
     for i = 1, #MENU, 2 do
         local top, mid, bottom = Row.new(), Row.new(), Row.new()

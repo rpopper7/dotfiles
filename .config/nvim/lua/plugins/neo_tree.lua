@@ -172,7 +172,7 @@ return {
     -- file sidebar with tabs for files, open files and Git changes
     "nvim-neo-tree/neo-tree.nvim",
     branch = "v3.x",
-    dependencies = { "nvim-lua/plenary.nvim", "MunifTanjim/nui.nvim", "nvim-tree/nvim-web-devicons" },
+    dependencies = { "nvim-lua/plenary.nvim", "MunifTanjim/nui.nvim", "nvim-mini/mini.icons" },
     lazy = false, -- neo-tree loads its own parts when needed
     init = setup_sidebar,
     keys = {
@@ -208,6 +208,7 @@ return {
         },
         default_component_configs = {
             icon = { -- folders show arrows instead of folder icons (same chevrons as the fold arrows)
+                default = "\u{f0214}", -- plain file icon for sockets and other non-files, instead of *
                 folder_closed = "\u{eab6}",
                 folder_open = "\u{eab4}",
                 folder_empty = "\u{eab6}",
@@ -238,7 +239,14 @@ return {
             hijack_netrw_behavior = "disabled", -- oil.lua opens folders
             follow_current_file = { enabled = true }, -- expand folders down to the open file
             use_libuv_file_watcher = true, -- show new, renamed and deleted files right away, also ones Claude makes
-            filtered_items = { hide_dotfiles = false, never_show = { ".git" } }, -- show dotfiles, hide the .git folder
+            filtered_items = {
+                hide_dotfiles = false, -- show dotfiles
+                never_show = { ".git" },
+                hide_by_pattern = { "*.sock" }, -- sockets are running programs' connections, git can't see them to hide them
+            },
+        },
+        renderers = { -- sockets drawn like files, otherwise they show as "socket: name" with no indent
+            socket = { { "indent" }, { "icon" }, { "name" } },
         },
     },
 }
