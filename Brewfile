@@ -15,7 +15,7 @@ brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 
 # FONTS
-cask "font-jetbrains-mono-nerd-font" # the terminal font, Powerlevel10k needs a Nerd Font for its icons
+cask "font-jetbrains-mono-nerd-font" # the terminal font, its icons are used by Starship, Neovim and Herdr
 
 # APPS
 cask "ghostty" # terminal

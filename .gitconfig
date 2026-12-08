@@ -1,4 +1,4 @@
-# This is Git's per-user configuration file.
+# git settings: name, email, commits signed with 1Password's SSH key
 [user]
 	name = rpopper7
 	email = 14946531+rpopper7@users.noreply.github.com

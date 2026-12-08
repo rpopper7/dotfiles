@@ -28,6 +28,7 @@ return {
                 Search = { fg = colors.yellow, style = { "bold", "underline" } },
                 CurSearch = { bg = colors.yellow, fg = colors.mantle, style = { "bold", "underline" } },
                 IncSearch = { link = "CurSearch" },
+                ["@markup.strong"] = { fg = colors.text, style = { "bold" } }, -- Markdown bold: white, not pink
                 -- find and replace panel (grug_far.lua): labels, file names, matches and changes each get a color
                 GrugFarInputLabel = { fg = colors.blue, style = { "bold" } },
                 GrugFarResultsPath = { fg = colors.mauve, style = { "bold" } },

@@ -44,3 +44,15 @@ vim.o.foldtext = 'getline(v:foldstart) .. " … "' -- a closed fold shows its fi
 vim.o.mouse = "a" -- all modes, including the command line
 vim.o.winborder = "rounded" -- floating windows
 vim.o.pumborder = "rounded" -- menus, like the right-click menu
+
+-- MARKDOWN
+-- Markdown is prose: wrap long lines at word boundaries, keeping list indents
+vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("markdown_wrap", {}),
+    pattern = "markdown",
+    callback = function()
+        vim.opt_local.wrap = true
+        vim.opt_local.linebreak = true -- break between words, not in the middle of one
+        vim.opt_local.breakindent = true -- wrapped lines keep their indent
+    end,
+})

@@ -1,4 +1,5 @@
 .DS_Store
+# created automatically by JGit (a git library some Java tools use), not settings
 .config/jgit/
 
 # beets: track the config, not the database/backups/tokens
