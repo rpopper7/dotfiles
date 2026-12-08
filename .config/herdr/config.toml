@@ -4,8 +4,26 @@ onboarding = false
 # use Ghostty's colors, so light and dark mode match automatically
 name = "terminal"
 
+[ui]
+# a shape per agent state instead of colored dots
+status_indicators = "symbols"
+# project and tab in the window title, not the computer's name
+window_title = "{workspace} · {tab}"
+
+[ui.sidebar.agents]
+# line 1: Claude's own title, its spinner moves while it works
+# line 2, dimmed: state symbol, project, tab
+rows = [
+    ["terminal_title"],
+    ["state_icon", { token = "workspace", dim = true }, { token = "tab", dim = true }],
+]
+
 [keys]
 # Cmd+D splits right, Cmd+Shift+D splits down, the Ctrl+B keys still work too
 split_vertical = ["prefix+v", "cmd+d"]
 split_horizontal = ["prefix+minus", "cmd+shift+d"]
 close_pane = ["prefix+x", "cmd+w"]
+# Cmd+] and Cmd+[ go to the next and previous pane, Cmd+Shift+Enter zooms a pane to full size and back
+cycle_pane_next = ["prefix+tab", "cmd+]"]
+cycle_pane_previous = ["prefix+shift+tab", "cmd+["]
+zoom = ["prefix+z", "cmd+shift+enter"]

@@ -2,7 +2,6 @@
 # comments need their own line, Ghostty reads a comment after a value as part of the value
 
 # LOOK ------
-
 # theme follows the system's light or dark mode
 theme = light:Catppuccin Frappe,dark:Catppuccin Mocha
 # the terminal font
@@ -13,6 +12,8 @@ background-opacity = 0.95
 background-blur = 20
 # dims the split you're not in
 unfocused-split-opacity = 0.85
+# dock and app switcher icon
+macos-icon = retro
 
 # WINDOW ------
 macos-titlebar-style = tabs
@@ -30,6 +31,13 @@ keybind = cmd+alt+shift+d=new_split:down
 # Cmd+W closes a Herdr pane, Ghostty's own close moves to Cmd+Ctrl+W
 keybind = cmd+w=unbind
 keybind = cmd+ctrl+w=close_surface
+# pane switching and zoom go to Herdr, Ghostty's own move to Cmd+Option
+keybind = cmd+]=unbind
+keybind = cmd+[=unbind
+keybind = cmd+shift+enter=unbind
+keybind = cmd+alt+]=goto_split:next
+keybind = cmd+alt+[=goto_split:previous
+keybind = cmd+alt+shift+enter=toggle_split_zoom
 
 # MOUSE -----
 copy-on-select = clipboard
