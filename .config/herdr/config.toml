@@ -1,1 +1,11 @@
 onboarding = false
+
+[theme]
+# use Ghostty's colors, so light and dark mode match automatically
+name = "terminal"
+
+[keys]
+# Cmd+D splits right, Cmd+Shift+D splits down, the Ctrl+B keys still work too
+split_vertical = ["prefix+v", "cmd+d"]
+split_horizontal = ["prefix+minus", "cmd+shift+d"]
+close_pane = ["prefix+x", "cmd+w"]

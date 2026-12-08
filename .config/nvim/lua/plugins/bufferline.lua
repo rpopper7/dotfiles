@@ -7,7 +7,7 @@ return {
     -- open files (buffers) along the top of the screen, with tab pages on the right
     "akinsho/bufferline.nvim",
     version = "*",
-    dependencies = { "nvim-tree/nvim-web-devicons" },
+    dependencies = { "nvim-mini/mini.icons" },
     event = { "BufReadPre", "BufNewFile" }, -- when a file opens, so the dashboard doesn't jump
     keys = { -- Space b also has Close file (mini_bufremove.lua)
         { "<leader>bo", "<Cmd>BufferLineCloseOthers<CR>", desc = "Close other files" }, -- asks about unsaved ones
