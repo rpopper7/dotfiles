@@ -60,7 +60,7 @@ local function hide_cursor_on(buf)
     cursor.hide(true)
     vim.api.nvim_create_autocmd({ "BufEnter", "BufLeave" }, {
         group = vim.api.nvim_create_augroup("dashboard_cursor", {}),
-        buffer = buf,
+        buf = buf,
         callback = function(args)
             cursor.hide(args.event == "BufEnter")
         end,
@@ -71,7 +71,7 @@ end
 local function follow_cursor(buf)
     local last = vim.api.nvim_win_get_cursor(0)
     vim.api.nvim_create_autocmd("CursorMoved", {
-        buffer = buf,
+        buf = buf,
         callback = function()
             local now = vim.api.nvim_win_get_cursor(0)
             if shared.selected and now[1] ~= last[1] then
@@ -91,8 +91,8 @@ end
 local function on_open()
     local buf = vim.api.nvim_get_current_buf()
     -- a click acts when you let go, so pressing doesn't move the cursor and highlight the row under it
-    vim.keymap.set("n", "<LeftMouse>", "<Nop>", { buffer = buf, desc = "Wait for the click to let go" })
-    vim.keymap.set("n", "<LeftRelease>", click_item, { buffer = buf, desc = "Open clicked item" })
+    vim.keymap.set("n", "<LeftMouse>", "<Nop>", { buf = buf, desc = "Wait for the click to let go" })
+    vim.keymap.set("n", "<LeftRelease>", click_item, { buf = buf, desc = "Open clicked item" })
     hide_cursor_on(buf)
     shared.selected = "n" -- start on New File
     follow_cursor(buf)

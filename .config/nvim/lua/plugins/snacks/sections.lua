@@ -96,7 +96,7 @@ function M.header()
         key = "?",
         action = function()
             vim.cmd("tab help news") -- its own tab page, so closing it shows the dashboard again
-            vim.keymap.set("n", "q", "<Cmd>quit<CR>", { buffer = true, desc = "Back to the home screen" })
+            vim.keymap.set("n", "q", "<Cmd>quit<CR>", { buf = 0, desc = "Back to the home screen" })
         end,
     })
     return rows

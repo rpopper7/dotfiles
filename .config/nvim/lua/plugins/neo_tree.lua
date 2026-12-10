@@ -17,11 +17,13 @@ local function highlight_open_file()
                 or nil
             return drawn_state ~= nil
         end,
-        on_line = function(_, _, buf, row)
-            local node = drawn_state.tree and drawn_state.tree:get_node(row + 1)
-            if node and node.path == open_file then
-                local opts = { end_row = row + 1, hl_group = "NeoTreeCurrentFile", hl_eol = true, ephemeral = true }
-                vim.api.nvim_buf_set_extmark(buf, open_file_ns, row, 0, opts)
+        on_range = function(_, _, buf, first_row, _, last_row)
+            for row = first_row, last_row do -- can include one row past the range, harmless here
+                local node = drawn_state.tree and drawn_state.tree:get_node(row + 1)
+                if node and node.path == open_file then
+                    local opts = { end_row = row + 1, hl_group = "NeoTreeCurrentFile", hl_eol = true, ephemeral = true }
+                    vim.api.nvim_buf_set_extmark(buf, open_file_ns, row, 0, opts)
+                end
             end
         end,
     })
@@ -104,7 +106,7 @@ local function on_sidebar_open(win)
     -- ignore options.lua's scroll margins: scroll the list normally, don't slide sideways on long names
     vim.wo[win].scrolloff = 0
     vim.wo[win].sidescrolloff = 0
-    vim.api.nvim_win_set_width(win, vim.g.NEOTREE_WIDTH or 40) -- the width you last dragged it to
+    vim.api.nvim_win_resize(win, vim.g.NEOTREE_WIDTH or 40, -1) -- the width you last dragged it to
     -- WinEnter came before the window was the sidebar, so style it now
     style_focus_on(win, win == vim.api.nvim_get_current_win())
 end

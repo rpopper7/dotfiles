@@ -202,13 +202,13 @@ function M.setup_cells(buf)
     -- remove last draw's keys, a list may be shorter now
     for _, map in ipairs(vim.api.nvim_buf_get_keymap(buf, "n")) do
         if map.desc == "Dashboard cell" then
-            vim.keymap.del("n", map.lhs, { buffer = buf })
+            vim.keymap.del("n", map.lhs, { buf = buf })
         end
     end
     for key, action in pairs(vim.tbl_extend("force", shared.menu.actions, shared.lists.actions)) do
         vim.keymap.set("n", key, function()
             shared.run(action)
-        end, { buffer = buf, nowait = true, desc = "Dashboard cell" })
+        end, { buf = buf, nowait = true, desc = "Dashboard cell" })
     end
     local snacks_enter = vim.api.nvim_buf_call(buf, function()
         return vim.fn.maparg("<CR>", "n", false, true).callback
@@ -219,14 +219,14 @@ function M.setup_cells(buf)
         elseif snacks_enter then
             snacks_enter()
         end
-    end, { buffer = buf, nowait = true, desc = "Open selected item" })
+    end, { buf = buf, nowait = true, desc = "Open selected item" })
     local moves =
         { up = { "k", "<Up>" }, down = { "j", "<Down>" }, left = { "h", "<Left>" }, right = { "l", "<Right>" } }
     for direction, keys in pairs(moves) do
         for _, key in ipairs(keys) do
             vim.keymap.set("n", key, function()
                 move(buf, direction)
-            end, { buffer = buf, nowait = true, desc = "Move the selection " .. direction })
+            end, { buf = buf, nowait = true, desc = "Move the selection " .. direction })
         end
     end
     M.select(buf, shared.selected)

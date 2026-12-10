@@ -12,7 +12,7 @@ return {
             client:request_sync("workspace/executeCommand", {
                 command = "eslint.applyAllFixes",
                 -- buf_versions isn't in Neovim's docs, but it's what nvim-lspconfig uses
-                arguments = { { uri = vim.uri_from_bufnr(bufnr), version = vim.lsp.util.buf_versions[bufnr] } },
+                arguments = { { uri = vim.uri.from_buf(bufnr), version = vim.lsp.util.buf_versions[bufnr] } },
             }, nil, bufnr)
         end, {})
     end,
@@ -41,7 +41,7 @@ return {
     before_init = function(_, config)
         if config.root_dir then
             config.settings.workspaceFolder = {
-                uri = vim.uri_from_fname(config.root_dir),
+                uri = vim.uri.from_fname(config.root_dir),
                 name = vim.fn.fnamemodify(config.root_dir, ":t"),
             }
         end

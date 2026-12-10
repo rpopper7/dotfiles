@@ -1,12 +1,16 @@
 # dotfiles
 
-My macOS dotfiles, linked into `~` with [GNU Stow](https://www.gnu.org/software/stow/).
+My macOS terminal & dev dotfiles.
 
 ## Setup (new Mac)
 
 1. **[Homebrew](https://brew.sh/)** (also installs Apple's Command Line Tools, including git).
-   Of the commands it suggests afterwards, run only `eval "$(/opt/homebrew/bin/brew shellenv)"`;
-   `.zprofile` here takes over from then on.
+   When it finishes, run only this, and skip the other commands it suggests (they edit `.zprofile`,
+   which step 5 replaces):
+   ```sh
+   eval "$(/opt/homebrew/bin/brew shellenv)"
+   ```
+   It lets this terminal find `brew`. From step 5 on, `.zprofile` does this for every new terminal.
 2. **[1Password](https://1password.com/downloads/mac/):** sign in and turn on Settings → Developer →
    **Use the SSH agent**. Git signing and SSH both depend on it.
 3. **Clone over HTTPS** (SSH isn't set up until step 6):
@@ -14,13 +18,14 @@ My macOS dotfiles, linked into `~` with [GNU Stow](https://www.gnu.org/software/
    git clone https://github.com/rpopper7/dotfiles.git ~/dotfiles
    cd ~/dotfiles
    ```
-4. **Install everything in the Brewfile:** `brew bundle`
+4. **Install everything in the Brewfile:** `brew bundle`. To check, `brew bundle check` should say
+   "The Brewfile's dependencies are satisfied."
 5. **Link the dotfiles:**
    ```sh
    stow -n -v .   # dry run: lists files in ~ that would conflict
    ```
    Move any conflicting files aside (e.g. `mv ~/.zprofile ~/.zprofile.bak`), then run `stow .` and
-   **open a new terminal**.
+   **open a new terminal**. To check, `ls -la ~/.zshrc` should end in `-> dotfiles/.zshrc`.
 6. **Switch the repo to SSH** and sign in to GitHub:
    ```sh
    git remote set-url origin git@github.com:rpopper7/dotfiles.git
@@ -29,8 +34,8 @@ My macOS dotfiles, linked into `~` with [GNU Stow](https://www.gnu.org/software/
 7. **Node** with nvm (not in Homebrew). `PROFILE=/dev/null` stops the installer editing `.zshrc`, which
    already loads nvm:
    ```sh
-   PROFILE=/dev/null bash -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash'
-   nvm install 24
+   PROFILE=/dev/null bash -c 'curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash'
+   nvm install --lts
    ```
 8. **Claude Code** with the native installer (it updates itself), into `~/.local/bin`:
    ```sh
@@ -47,17 +52,31 @@ My macOS dotfiles, linked into `~` with [GNU Stow](https://www.gnu.org/software/
 12. **Open `nvim` once.** Plugins, language servers and Treesitter parsers install themselves; give it
     a minute.
 
-## How tracking works
+## How linking works
 
-- Each file in `~` is a **symlink** to the real file here (e.g. `~/.zshrc → dotfiles/.zshrc`), so
-  editing either one changes the tracked file.
-- Files that tools create in `~` aren't tracked until you move them in. **To add one:** move it into
-  `~/dotfiles`, run `stow .`, and check with `ls -la ~/<file>` (it should show `->`).
+[GNU Stow](https://www.gnu.org/software/stow/) links the files here into `~`, so apps read them
+where they expect. This repo is **public**, so nothing private goes in it.
+
+- **Files at the top of `~`** are each a symlink to the file here (e.g. `~/.zshrc → dotfiles/.zshrc`),
+  so editing either one changes the tracked file. **To add one:** move it into `~/dotfiles`, run
+  `stow .`, and check with `ls -la ~/<file>` (it should show `->`).
+- **`~/.config` is one symlink** to `dotfiles/.config`, so anything an app saves there lands in this
+  repo. New files show up in `git status`: commit the settings worth keeping, and add the rest to
+  `.gitignore`.
 - `.stow-local-ignore`: what stow doesn't link into `~` (git files, this README, `.claude/`, which is
   Claude Code settings for this repo only).
-- `.gitignore`: app-generated files and secrets that stay out of git.
+- `.gitignore`: what apps save in `.config` that isn't settings (databases, logs, tokens), kept out
+  of git.
 
 ## Contents
+
+### Homebrew (`Brewfile`)
+
+Everything installed with Homebrew: tools, fonts and apps. It stays in sync by itself: `brew install`
+adds an entry to the end of its section and `brew uninstall` removes it (the `brew()` function in
+`.zshrc`). Add a comment to any entry whose purpose isn't obvious.
+- `brew bundle check`: is everything in the Brewfile installed?
+- `brew bundle cleanup`: lists anything installed that the Brewfile doesn't (`--force` uninstalls it)
 
 ### Ghostty (`.config/ghostty/config`)
 
@@ -83,20 +102,19 @@ agent's status.
 - **After editing:** check with `herdr config check`, then reload with `herdr server reload-config`.
 - Only `config.toml` is tracked; logs, sockets and saved sessions are gitignored.
 
-### Zsh
+### Zsh and Starship
 
-Loaded in this order:
+Zsh loads these in order:
 - **`.zshenv`**: `EDITOR`/`VISUAL` set to nvim (used by git, `beet edit`, etc.)
-- **`.zprofile`**: Homebrew (`brew shellenv`), `HOMEBREW_BUNDLE_FILE`, 1Password SSH agent
+- **`.zprofile`**: Homebrew (`brew shellenv`), `HOMEBREW_BUNDLE_FILE`, the 1Password SSH agent
   (`SSH_AUTH_SOCK`), and `~/.local/bin` on `PATH` (Claude Code, uv tools)
 - **`.zshrc`**: history settings, zsh-autosuggestions, nvm, the `brew()` Brewfile sync (see Homebrew),
   git aliases (`gs`, `gb`, `gc`, `gd`, `gl`, `push`, `pull`), the Starship prompt, and
   zsh-syntax-highlighting (loaded last, as it requires)
 
-### Starship (`.config/starship.toml`)
-
-The one-line prompt: OS icon, folder, git branch and change counts (like `!2 ?1`) on the left; the last
-command's error code and duration, background jobs and Node version on the right.
+**Starship** (`.config/starship.toml`) is the one-line prompt: OS icon, folder, git branch and change
+counts (like `!2 ?1`) on the left; the last command's error code and duration, background jobs and
+Node version on the right.
 
 ### Neovim (`.config/nvim/`)
 
@@ -109,28 +127,32 @@ command's error code and duration, background jobs and Node version on the right
 - **Clipboard:** yank and paste use the system clipboard; deleting or pasting over a selection leaves
   the clipboard as it was.
 
-### Homebrew (`Brewfile`)
+### Git and GitHub
 
-Everything installed with Homebrew: tools, fonts and apps. It stays in sync by itself: `brew install`
-adds an entry to the end of its section and `brew uninstall` removes it (the `brew()` function in
-`.zshrc`). Add a comment to any entry whose purpose isn't obvious.
-- `brew bundle check`: is everything in the Brewfile installed?
-- `brew bundle cleanup`: lists anything installed that the Brewfile doesn't (`--force` uninstalls it)
+- **`.gitconfig`:** name and GitHub no-reply email. Commits are **signed with an SSH key through
+  1Password** (`op-ssh-sign`), so 1Password must be unlocked to commit. `signingkey` is the *public*
+  key, safe in a public repo. No credential helper: git uses SSH, not HTTPS passwords.
+- **`.config/git/ignore`:** the global gitignore, for every repo.
+- **`.config/gh/`:** GitHub CLI preferences and aliases.
 
-### Git (`.gitconfig`)
+### 1Password SSH agent (`.config/1Password/ssh/agent.toml`)
 
-- Name and GitHub no-reply email.
-- Commits are **signed with an SSH key through 1Password** (`op-ssh-sign`), so 1Password must be
-  unlocked to commit. `signingkey` is the *public* key, safe in a public repo.
-- No credential helper: git uses SSH (1Password agent), not HTTPS passwords.
+1Password holds the SSH keys, so no key files live in `~/.ssh`. The agent offers the keys in the
+Private vault, and `SSH_AUTH_SOCK` in `.zprofile` points tools to it. Git signing and SSH to GitHub
+both go through it, so 1Password must be running and unlocked.
 
-### Other
+### Node
 
-- **1Password** (`.config/1Password/`): SSH agent config
-- **gh** (`.config/gh/`): GitHub CLI preferences and aliases
-- **git** (`.config/git/ignore`): global gitignore
-- **beets** (`.config/beets/config.yaml`): music library config. Only this file is tracked; the
-  database, backups and Spotify token are gitignored. The music project is documented in `README.md`
-  in the iCloud `All Devices Sync/Music/` folder.
-- **Python:** `python3` is Apple's built-in one on purpose; use uv (`uv run`, `uvx`,
-  `uv venv --python 3.13`) for anything newer.
+Installed with nvm (not Homebrew), which `.zshrc` loads. `nvm install --lts` gets the newest
+long-term-support version.
+
+### Python
+
+`python3` is Apple's built-in one on purpose; use uv (`uv run`, `uvx`, `uv venv --python 3.13`) for
+anything newer.
+
+### beets (`.config/beets/config.yaml`)
+
+The music library config. Only this file is tracked; the database, backups and Spotify token are
+gitignored. The music project is documented in `README.md` in the iCloud `All Devices Sync/Music/`
+folder.
