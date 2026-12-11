@@ -93,6 +93,10 @@ local function on_open()
     -- a click acts when you let go, so pressing doesn't move the cursor and highlight the row under it
     vim.keymap.set("n", "<LeftMouse>", "<Nop>", { buf = buf, desc = "Wait for the click to let go" })
     vim.keymap.set("n", "<LeftRelease>", click_item, { buf = buf, desc = "Open clicked item" })
+    -- the home screen fits the window, so the mouse wheel and trackpad don't scroll it
+    for _, direction in ipairs({ "Up", "Down", "Left", "Right" }) do
+        vim.keymap.set("n", "<ScrollWheel" .. direction .. ">", "<Nop>", { buf = buf, desc = "No scrolling" })
+    end
     hide_cursor_on(buf)
     shared.selected = "n" -- start on New File
     follow_cursor(buf)

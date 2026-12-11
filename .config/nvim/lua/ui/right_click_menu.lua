@@ -41,7 +41,7 @@ local file_menu = {
         { "\u{ea9c}", "Go to Definition", run = { n = "<Cmd>lua vim.lsp.buf.definition()<CR>" }, show = has_lsp },
         { "\u{eb36}", "Find All Uses", run = { n = "<Cmd>Telescope lsp_references<CR>" }, show = has_lsp },
         { "\u{ea74}", "Show Info", run = { n = "<Cmd>lua vim.lsp.buf.hover()<CR>" }, show = has_lsp },
-        { "\u{ea6c}", "Show Problem", run = { n = "<Cmd>lua vim.diagnostic.open_float()<CR>" }, show = on_problem },
+        { "\u{ea6c}", "Show Problem", run = { n = "<Cmd>lua require('ui.problems').show()<CR>" }, show = on_problem },
         {
             "\u{eb14}",
             "Open Link",

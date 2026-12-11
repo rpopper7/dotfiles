@@ -22,7 +22,6 @@ vim.o.smartcase = true -- ...unless the search has a capital letter
 -- CURSOR
 vim.o.cursorline = true
 vim.o.scrolloff = 15 -- lines kept visible above and below the cursor
-vim.o.scrolloffpad = 1 -- keep that space at the end of the file too, scrolling past the last line
 vim.o.sidescrolloff = 15 -- columns kept visible left and right of the cursor
 
 -- TEXT
