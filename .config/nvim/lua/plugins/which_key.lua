@@ -7,6 +7,7 @@ return {
         win = {
             col = 0.5, -- centered
             row = 0.5,
+            no_overlap = false, -- stay centered over the cursor, instead of moving below it and stretching to the bottom
             width = { min = 60, max = 0.7 }, -- wide enough for 2 or 3 columns instead of one long list
             padding = { 1, 3 }, -- more room around the edges
             title = " Shortcuts · Leader key is Space ",
